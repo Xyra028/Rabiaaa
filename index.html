@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03040b">
+<title>rabiaa💖</title>
 <title>rabiaaa💖</title>
 <style>
 *{box-sizing:border-box}
@@ -37,7 +38,7 @@ button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inhe
 <canvas id="petals" aria-hidden="true" hidden></canvas>
 <canvas id="stage" role="img" aria-label="Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi"></canvas>
 <button id="play" aria-label="Duraklat" aria-keyshortcuts="Space"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1v16l14-8Z"/></svg></button>
-<div id="hint" hidden>çevirmek için dokun</div>
+<div id="hint" hidden>Çevirmek için dokun</div>
 <button id="switch" aria-keyshortcuts="ArrowLeft ArrowRight"><span id="label">Bukete geç</span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8H18M12 2l6 6-6 6"/></svg></button>
 </main>
 <script id="geometry" type="text/plain">
@@ -168,6 +169,149 @@ function makeModel(){
 }
 
 
+}
+
+
+// Tek dal üzerindeki lilyumların sap, taç yaprak ve ışık lifleri.
+function makeLilies(){
+ const random=seeded(566),data=new Float32Array(295000*12);
+ let n=0;
+ const segments=[],edge=[],origin=[0,-3.18,-.5];
+ function put(p,N,c,birth,seed,size){
+  for(let k=0;k<3;k++)data[n++]=p[k];
+  for(let k=0;k<3;k++)data[n++]=N[k];
+  for(let k=0;k<3;k++)data[n++]=c[k];
+  data[n++]=birth;data[n++]=seed;data[n++]=size
+ }
+ function sheet(m,l,fn,color,birth,sz=.59){
+  let prev=[];
+  for(let i=0;i<=m;i++){
+   const row=[];
+   for(let j=0;j<=l;j++){
+    const u=clamp((i+random()*.42-.21)/m),v=clamp((j+random()*.42-.21)/l);
+    const p=fn(u,v);row.push(p);
+    if(i*j===0)continue;
+    const N=unit(cross(sub(p,prev[j]),sub(p,row[j-1])));
+    const noise=.84+.29*random(),c=color(u,v).map(channel=>channel*noise);
+    put(p,N,c,birth(u)+.095*random(),random(),sz*(.84+.26*random()))
+   }
+   prev=row
+  }
+ }
+ const green=(u,v)=>mix([7,44,21],[82,160,55],.1+.4*u+.22*cos(TAU*v));
+ function branch(tip,normal,delay){
+  const base=vec(tip,-normal[0]*.46,-normal[1]*.46,-normal[2]*.46);
+  const bend=[base[0]*.6,-.52*(3.18-tip[1]),-.74];
+  const at=u=>mix(mix(mix(origin,bend,u),mix(bend,base,u),u),mix(mix(bend,base,u),mix(base,tip,u),u),u);
+  sheet(267,17,(u,v)=>{
+   const p=at(u),dir=unit(sub(at(min(1,u+.002)),at(max(0,u-.002))));
+   const r=.034+.017*(1-u);
+   return frame(p,dir)(r*sin(v*TAU),r*cos(v*TAU),0)
+  },green,u=>u*delay,.64);
+  return at
+ }
+ const stems=[];
+ function leaf(start,tip,wide,twist){
+  const N=unit(sub(tip,start)),f=frame([0,0,0],N);
+  sheet(89,24,(u,v)=>{
+   const q=sin(PI*u),x=(v-.5)*wide*pow(q,.82),a=twist+.67*u;
+   const d=f(x*cos(a),x*sin(a),0);
+   return vec(mix(start,tip,u),d[0]+.14*q,d[1]+.16*q,d[2]+.18*q-.39*abs(x))
+  },(u,v)=>mix([9,46,22],[65,141,55],.21+.35*u+.12*cos(51*v)+.54*exp(-abs(v-.5)*52)),u=>.38+.6*u)
+ }
+ function lily(center,normal,length,spin,start,wilt=false){
+  const N=unit(normal),f=frame(center,N);
+  stems.push(branch(center,N,start));
+  for(let j=0;j<6;j++){
+   const angle=spin+j*PI/3,wide=(j%2?.61:.77)*(.95+.12*random()),phase=random()*TAU;
+   const L=length*(.94+.12*random());
+   const dots=Array.from({length:100},()=>[.12+random()*.70,random()*.91+.04,.004+.009*random()]);
+   function petal(u,v){
+    const band=2*v-1,s=sin(PI*u),a=angle+.14*s+.07*u*sin(phase);
+    const width=wide*(.61+.53*u)*pow(max(0,s),.77)*(1+.064*sin(19*u+phase)+.035*sin(39*u-phase));
+    const x=.012+(wilt?.39:.99)*u+.094*s,y=band*width*.5;
+    const wave=.047*sin(21*u+phase)*band**4+.022*cos(14*u+phase);
+    const z=wilt?u+.08*s:.33*sin(2.95*u)+.046*(j%2)*s-.168*u**5+.07*u*sin(phase);
+    const folds=s*(.122*band*band-.039*exp(-abs(band)*11)+wave);
+    return f(L*(x*cos(a)-y*sin(a)),L*(x*sin(a)+y*cos(a)),L*(z+folds))
+   }
+   function color(u,v){
+    const b=abs(v*2-1);
+    const shade=.16+.72*u+.19*sin(PI*u)+.14*sin(26*v+u*4)-.47*exp(-b*17);
+    let c=wilt?mix([76,32,50],[222,154,127],shade):mix([86,0,38],[255,29,111],shade);
+    const centerStripe=exp(-b*b*(wilt?2:8))*(1-smooth(.22,wilt?1:.61,u));
+    c=mix(c,wilt?[222,214,105]:[248,238,85],centerStripe);
+    c=mix(c,[236,182,255],smooth(.72,1,b)*.88+smooth(.91,1,u));
+    for(const d of dots){
+     if(abs(d[0]-u)<d[2]&&(u-d[0])**2+((v-d[1])*.55)**2<d[2]*d[2])return mix(c,[43,0,32],.7)
+    }
+    return c
+   }
+   const time=u=>start+.83*u+.04*(j%2);
+   sheet(wilt?65:104,wilt?29:56,petal,color,time,.59);
+   // Hafif kıvrımlı kenarlardan çıkan ince ışık telleri
+   for(const side of [0,1]){
+    for(let i=0;i<260;i++){
+     const u=.23+.77*random(),p=petal(u,side);
+     const q=petal(clamp(u+.012+random()*.056),side);
+     const fuzz=(.025+.203*random()**4)*(wilt?.7:1);
+     const off=()=>fuzz*(random()*2-1);
+     const e=vec(p,off(),off(),off());
+     const birth=time(u)+.37;
+     segments.push([p,e,birth,.134+.36*random()],[p,q,birth,.054]);
+     if(!wilt&&i%3===0)edge.push({p,birth});
+     if(i%52===0&&!wilt){
+      for(let k=0;k<8;k++){
+       const a=k*PI/4,dist=.04+.145*random()**2;
+       segments.push([p,vec(p,dist*sin(a),dist*cos(a),off()),birth,.18])
+      }
+     }
+    }
+   }
+  }
+  // Altı polen kesesi ve ortada uzayan dişicik
+  for(let j=0;j<7;j++){
+   const a=spin+j*TAU/6,r=j===6?.022:.255+.061*random(),h=j===6?.94:.67+random()*.14;
+   const line=u=>f(length*r*cos(a)*u**1.53,length*r*sin(a)*u**1.53,length*h*u);
+   const col=j===6?[167,232,97]:[255,226,78];
+   sheet(67,9,(u,v)=>vec(line(u),.018*cos(v*TAU),.018*sin(v*TAU),.008*cos(v*TAU)),()=>col,u=>start+.23+.54*u,.45);
+   const g=frame(line(1),unit(sub(f(-sin(a),cos(a),.24),center)));
+   sheet(23,13,(u,v)=>g(.046*sin(u*PI)*cos(v*TAU),.04*sin(u*PI)*sin(v*TAU),(j===6?.053:.128)*cos(u*PI)),
+    (u,v)=>j===6?[165,200,76]:mix([151,60,15],[255,156,27],sin(PI*u)*.8+.14*cos(TAU*v)),()=>start+.77,.48)
+  }
+ }
+ lily([-.98,1.39,.03],[-.72,.28,.69],1.52,.61,1.28);
+ lily([.96,.44,.26],[.69,.055,.77],1.57,.94,1.04);
+ lily([-.84,-1.30,.36],[-.46,-.81,.52],1.53,.29,.76);
+ lily([1.16,-.84,-.24],[.28,-.96,.095],1.14,.43,.66,true);
+ const bud=[.36,2.05,-.31],axis=unit([.27,.95,.14]),bf=frame(bud,axis);
+ const main=branch(bud,axis,1.16);
+ sheet(92,69,(u,v)=>{
+  const a=TAU*v+.48*u,r=.20*pow(sin(u*PI),.82)*(.94+.23*cos(3*a-u))*(1.2-.48*u);
+  return bf(r*sin(a),r*cos(a),1.19*u)
+ },(u,v)=>mix([15,66,32],[236,247,109],.085+.78*u+.16*sin(18.85*v)),u=>1.12+.75*u);
+ leaf(main(.66),[-.56,1.48,-.73],.42,.6);
+ leaf(main(.52),[.89,1.84,-.88],.31,1.2);
+ leaf(stems[0](.52),[-1.46,.15,-.53],.37,.47);
+ leaf(stems[2](.38),[-1.15,-1.42,-.72],.37,1.46);
+ leaf(stems[1](.49),[1.34,.52,-.44],.39,.23);
+ leaf(main(.28),[.59,-.86,.15],.33,.51);
+ const count=n/12;
+ // Yakın yükseklikteki çiçekleri birbirine bağlayan ışık çizgileri
+ edge.sort((a,b)=>a.p[1]-b.p[1]);
+ for(let i=0;i<edge.length;i+=2){
+  const a=edge[i],b=edge[min(edge.length-1,i+1+floor(random()*23))];
+  if(abs(a.p[0]-b.p[0])>.32&&abs(a.p[1]-b.p[1])<.13)
+   segments.push([vec(a.p,0,0,-.08),vec(b.p,0,0,-.08),max(a.birth,b.birth),.035+.089*random()])
+ }
+ const color=[206,191,255],N=[0,0,1];
+ for(const [a,b,birth,power] of segments){
+  const seed=random();
+  put(a,N,color,birth,seed,-power);put(b,N,color,birth,seed,-power)
+ }
+ if(n>data.length)throw Error('Lilyum modeli için yeterli alan yok');
+ return {points:data.subarray(0,n),count}
+}
 </script>
 <script>
 'use strict';
@@ -212,6 +356,14 @@ function twinkle(t){
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill()
  }
  ctx.globalAlpha=1
+}
+
+// Sözcükler her satırın daire içindeki genişliğine göre dizilir.
+const lines=[
+ ['Parla','Shine','Brille','Parla','Splendi','Сияй','Leuchte','Brilla','Parla','Lśnij','Straal','Parla','Brilhe','Lys','Tỏa sáng','Parla','Shine','Bersinar','Parla','Strălucește','Sviť','Parla','Skín','Λάμψε','Parla','Brilla'],
+ ['Sonsuza dek','Forever','Para siempre','Sonsuza dek','Pour toujours','Für immer','Sonsuza dek','Per sempre','Навсегда','Sonsuza dek','Para sempre','Na zawsze','Sonsuza dek','Voor altijd','Mãi mãi','Sonsuza dek','Για πάντα','För alltid','Sonsuza dek','Að eilífu','Per sempre','Sonsuza dek','Veșnic','Forever']
+];
+
 }
 
 // Sözcükler her satırın daire içindeki genişliğine göre dizilir.
@@ -341,18 +493,25 @@ function initGPU(){
   uniform vec3 size;
   uniform float time, pointScale;
   varying vec3 color;
+  varying float wire;
   void main(){
+   wire=0.;
    float age=time-.13-params.x;
    if(age<-.32){gl_Position=vec4(3.,3.,3.,1.);gl_PointSize=1.;return;}
    float seed=params.y;
    float spread=max(0.,.5-age);
    spread=spread*spread;
+   if(params.z<0.)spread=0.;
    vec3 p=xyz+spread*vec3((seed-.5)*9.,normal.y*1.9+seed*1.7,normal.z*2.);
    vec3 q=vec3(dot(p.xz,camera.xy),p.y,dot(p.zx,camera.xy*vec2(1.,-1.)));
    float y=dot(q.yz,camera.zw*vec2(1.,-1.));
    float z=dot(q.zy,camera.zw);
    gl_Position=vec4(q.x*size.x,y*size.y+size.z,-.16*z,1.);
    gl_PointSize=max(1.,params.z*max(.13,1.-2.9*spread)*pointScale);
+   if(params.z<0.){
+    wire=max(.00001,-params.z*smoothstep(0.,.48,time-params.x)*(.79+.21*sin(3.*time+seed*543.)));
+    color=rgb/255.;return;
+   }
    vec3 lamp=vec3(.85*camera.y-.42*camera.x,.54,.85*camera.x+.42*camera.y);
    float light=.45+.37*abs(dot(lamp,normal))+.21*clamp((z+1.45)*.35,0.,1.);
    float sparkle=seed>.995?.68*pow(max(0.,sin(4.*time+seed*9843.)),12.):0.;
@@ -361,7 +520,9 @@ function initGPU(){
  const fragment=compile(gl.FRAGMENT_SHADER,`
   precision mediump float;
   varying vec3 color;
+  varying float wire;
   void main(){
+   if(wire>0.){gl_FragColor=vec4(color,wire);return;}
    vec2 d=gl_PointCoord-.5;
    if(dot(d,d)>.305)discard;
    float stripe=mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.);
@@ -383,11 +544,19 @@ function initGPU(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform4f(cam,co,si,ce,se);gl.uniform3f(size,2*scale/W,2*scale/H,1-2*cy/H);
   gl.uniform1f(clock,t);gl.uniform1f(point,scale*.044*flowerCanvas.width/W);
+  const count=scenes[mode].count;
   gl.drawArrays(gl.POINTS,0,model.length/12)
+  gl.drawArrays(gl.POINTS,0,count);
+  if(mode===2){
+   gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+   gl.drawArrays(gl.LINES,count,model.length/12-count);
+   gl.disable(gl.BLEND);gl.depthMask(true)
+  }
  }
 }
 flowerCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;flowerCanvas.hidden=true});
 flowerCanvas.addEventListener('webglcontextrestored',()=>{uploaded=false;try{initGPU()}catch{}draw()});
+try{initGPU()}catch{gpu=null}
 try{initGPU()}catch{gpu=null}
 // Buket açılırken kamera öne gelir. Sonrasında açıyı kullanıcı belirler.
 const play=$('play'),touches=new Map();
@@ -401,6 +570,7 @@ function resetCamera(){
 }
 function view(t){
  if(camera.manual)return camera;
+ if(mode===2)return {yaw:.185*sin(.67*t-1)+.13*(1-smooth(0,2,t)),pitch:.055*sin(.6*t),zoom:1};
  return {yaw:-1.46*(1-smooth(.2,4.9,t)),pitch:.275+.16*(1-smooth(.5,4.5,t)),zoom:1}
 }
 function moveCamera(dx=0,dy=0,factor=1){
@@ -451,24 +621,56 @@ function cameraKeys(e){
  const controls={a:[-step,0],d:[step,0],w:[0,step],s:[0,-step],'+':[0,0,1.14],'=':[0,0,1.14],'-':[0,0,1/1.14]};
  if(Object.hasOwn(controls,key)){e.preventDefault();moveCamera(...controls[key])}
 }
+}
 let model,buffer=document.createElement('canvas'),pixels,depth,paint;
+const scenes=[null,null,null];
+function useScene(){
+ model=scenes[mode]?.points;
+ if(!model)flowerCanvas.hidden=true;
+ uploaded=false
+}
 function prepare(){
  const src=$('geometry').textContent;
+ function receive(id,scene){
+  scenes[id]=scene;
+  if(id===mode){useScene();draw()}
+ }
+ function fallback(){
+  const build=Function(src+';return [null,makeModel,makeLilies]')();
+  if(!scenes[1]){
+   const points=build[1]();receive(1,{points,count:points.length/12})
+  }
+  if(!scenes[2])receive(2,build[2]())
+ }
  try{
   const url=URL.createObjectURL(new Blob([src+';const points=makeModel();postMessage(points,[points.buffer]);'],{type:'application/javascript'}));
+  const code=src+`
+  function send(id,scene){postMessage({id,scene},[scene.points.buffer])}
+  const points=makeModel();send(1,{points,count:points.length/12});
+  send(2,makeLilies());`;
+  const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
   const worker=new Worker(url);
   const stop=()=>{worker.terminate();URL.revokeObjectURL(url)};
   worker.onmessage=e=>{model=e.data;stop();if(mode)draw()};
   worker.onerror=()=>{stop();model=Function(src+';return makeModel()')()}
  }catch{model=Function(src+';return makeModel()')()}
 }
+  worker.onmessage=({data})=>{receive(data.id,data.scene);if(data.id===2)stop()};
+  worker.onerror=()=>{stop();fallback()}
+ }catch{fallback()}
+}
+
 // Derinlik tamponu, yakındaki taç yapraklarını önde tutar.
 function renderFlowers(t){
  const size=min(space*.94,W*1.06);
+ const count=scenes[mode].count;
+ const size=mode===2?min(space*.977,W*1.34):min(space*.94,W*1.06);
  const {yaw,pitch,zoom}=view(t);
  const co=cos(yaw),si=sin(yaw),ce=cos(pitch),se=sin(pitch);
  const unitSize=size*(.116+.026*smooth(.45,3.45,t))*zoom;
  const middle=center+size*(-.03+max(0,zoom-1)*.232*ce+.036*se),fade=1;
+ const unitSize=mode===2?size*.142*zoom:size*(.116+.026*smooth(.45,3.45,t))*zoom;
+ const middle=mode===2?center+size*max(0,zoom-1)*.083:center+size*(-.03+max(0,zoom-1)*.232*ce+.036*se),fade=1;
  if(gpu){
   flowerCanvas.hidden=false;flowerCanvas.style.opacity=fade;
   gpu(t,unitSize,middle,co,si,ce,se);
@@ -487,6 +689,7 @@ function renderFlowers(t){
  const lampX=.85*si-.42*co,lampZ=.85*co+.42*si;
  const base=scale*.040,begin=t-.13;
  for(let i=0;i<pts.length;i+=12){
+ for(let i=0;i<count*12;i+=12){
   let age=begin-pts[i+9];
   if(age<-.32)continue;
   let x=pts[i],y=pts[i+1],z=pts[i+2],seed=pts[i+10];
@@ -529,6 +732,27 @@ function renderFlowers(t){
  ctx.imageSmoothingEnabled=false;
  ctx.drawImage(buffer,0,0,W,H);
  ctx.restore()
+ // WebGL yoksa ışık liflerini de derinliğe göre çiz.
+ if(mode===2){
+  const vertex=i=>{
+   const x=pts[i],y=pts[i+1],z=pts[i+2],zz=z*co-x*si;
+   return [mid+(x*co+z*si)*scale,cy-(y*ce-zz*se)*scale,zz*ce+y*se]
+  };
+  ctx.save();ctx.scale(1/ratio,1/ratio);ctx.globalCompositeOperation='lighter';
+  ctx.lineWidth=max(.65,ratio*.7);ctx.strokeStyle='#d3bfff';
+  const strokes=Array.from({length:9},()=>new Path2D());
+  for(let i=count*12;i<pts.length;i+=24){
+   if(t<pts[i+9])continue;
+   const [x,y,z]=vertex(i),[a,b,c]=vertex(i+12);
+   const ix=floor((x+a)*.5),iy=floor((y+b)*.5);
+   if(ix<0||ix>=dim||iy<0||iy>=height||depth[iy*dim+ix]>(z+c)*.5+.023)continue;
+   const intensity=-pts[i+11]*(.75+.24*sin(3*t+pts[i+10]*543))*smooth(0,.5,t-pts[i+9]);
+   const path=strokes[min(8,Math.round(intensity*16))];path.moveTo(x,y);path.lineTo(a,b)
+  }
+  for(let i=1;i<strokes.length;i++){ctx.globalAlpha=i/16;ctx.stroke(strokes[i])}
+  ctx.restore()
+ }
+
 }
 function butterfly(x,y,size,t,a){
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(size,size);
@@ -588,6 +812,8 @@ function drawBouquet(t){
  butterfly(x,y,size*(.078+.017*sin(3*t)),t,.65*Math.atan2(x-x0,abs(y-y0)+1)+.28*sin(4*t));
  ctx.restore()
 }
+}
+
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;dpr=min(2,window.devicePixelRatio||1);
  for(let el of [sky,stage]){
@@ -605,7 +831,10 @@ function resize(){
 }
 function draw(){
  ctx.clearRect(0,0,W,H);twinkle(time);
+ if(mode===2){
+  if(model)renderFlowers(time)
  if(mode)drawBouquet(time);else {flowerCanvas.hidden=true;drawWords(time)}
+ }else if(mode===1)drawBouquet(time);else {flowerCanvas.hidden=true;drawWords(time)}
 }
 function setPaused(p){
  paused=p;$('play').classList.toggle('paused',p);
@@ -613,12 +842,17 @@ function setPaused(p){
 }
 function choose(next){
  mode=next;time=0;resetCamera();setPaused(false);
- $('label').textContent=mode?'Sözcüklere dön':'Bukete geç';
+ $('label').textContent=mode?'Yazılara git':'Bukete geç';
  $('switch').classList.toggle('back',!!mode);
- stage.setAttribute('aria-label',mode?'Lilyum buketi ve mavi kelebek. Çevirmek için sürükle, yakınlaştırmak için iki parmağını veya fare tekerleğini kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi');
+ stage.setAttribute('aria-label',mode?'Lilyum buketi ve mavi kelebek. Çevirmek için dokun, yakınlaştırmak için iki parmağını veya mayseyi kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük yuvarlaghı');
+ mode=(next+3)%3;time=0;useScene();resetCamera();setPaused(false);
+ $('label').textContent=['Bukete geç','Lilyumlara geç','Yazılara git'][mode];
+ $('switch').classList.toggle('back',mode===2);
+ stage.setAttribute('aria-label',mode===2?'Işık telleriyle çevrili pembe lilyumlar. Çevirmek için dokun.':mode===1?'Lilyum buketi ve mavi kelebek. Çevirmek için dokun, yakınlaştırmak için iki parmağını veya fare tekerleğini kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi');
  draw()
 }
 $('switch').onclick=()=>choose(1-mode);
+$('switch').onclick=()=>choose(mode+1);
 
 async function fullscreen(){
  if(!document.fullscreenEnabled)return;
@@ -632,6 +866,8 @@ document.addEventListener('keydown',e=>{
  if(mode)cameraKeys(e);
  if(e.repeat)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')choose(1-mode);
+ if(e.key==='ArrowLeft')choose(mode-1);
+ else if(e.key==='ArrowRight')choose(mode+1);
  else if(e.code==='Space'){
   if(e.target===play||(e.target.matches('button')&&usingTab))return;
   if(e.target.matches('button'))e.target.blur();
@@ -654,4 +890,6 @@ resize();prepare();requestAnimationFrame(tick);
 </body>
 </html>
 
+
+</html>
 
