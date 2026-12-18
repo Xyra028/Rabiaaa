@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03040b">
-<title>rabiaa💖</title>
+<title>Sonsuzluk · Sözcükler ve Buket</title>
 <title>rabiaaa💖</title>
 <style>
 *{box-sizing:border-box}
@@ -38,6 +38,7 @@ button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inhe
 <canvas id="petals" aria-hidden="true" hidden></canvas>
 <canvas id="stage" role="img" aria-label="Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi"></canvas>
 <button id="play" aria-label="Duraklat" aria-keyshortcuts="Space"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1v16l14-8Z"/></svg></button>
+<div id="hint" hidden>Çevirmek için sürükle</div>
 <div id="hint" hidden>Çevirmek için dokun</div>
 <button id="switch" aria-keyshortcuts="ArrowLeft ArrowRight"><span id="label">Bukete geç</span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8H18M12 2l6 6-6 6"/></svg></button>
 </main>
@@ -842,9 +843,9 @@ function setPaused(p){
 }
 function choose(next){
  mode=next;time=0;resetCamera();setPaused(false);
- $('label').textContent=mode?'Yazılara git':'Bukete geç';
+ $('label').textContent=mode?'Sözcüklere dön':'Bukete geç';
  $('switch').classList.toggle('back',!!mode);
- stage.setAttribute('aria-label',mode?'Lilyum buketi ve mavi kelebek. Çevirmek için dokun, yakınlaştırmak için iki parmağını veya mayseyi kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük yuvarlaghı');
+ stage.setAttribute('aria-label',mode?'Lilyum buketi ve mavi kelebek. Çevirmek için sürükle, yakınlaştırmak için iki parmağını veya fare tekerleğini kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi');
  mode=(next+3)%3;time=0;useScene();resetCamera();setPaused(false);
  $('label').textContent=['Bukete geç','Lilyumlara geç','Yazılara git'][mode];
  $('switch').classList.toggle('back',mode===2);
