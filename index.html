@@ -8,13 +8,13 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#010103;color:#fff;font:15px Arial,sans-serif}
-main,canvas,#play{position:fixed;inset:0;width:100%;height:100%}
+main,canvas,#play{position:fixed;top:0;left:0;width:100%;height:100%}
 canvas{pointer-events:none}
 button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inherit;border:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #play{cursor:default;outline-offset:-4px}
 #play svg{opacity:0;transition:opacity .2s;position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));right:5vw;height:44px;width:16px;fill:#fff9}
 #play.paused svg{opacity:1}
-#switch{position:fixed;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;min-height:46px;padding:0 14px;color:#ccc;transition:color .15s}
+#switch{position:fixed;bottom:3vh;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;min-height:46px;padding:0 14px;color:#ccc;transition:color .15s}
 #switch svg{height:17px;width:20px;stroke:currentColor;stroke-width:1.35;fill:none;transition:transform .2s}
 #switch.back{flex-direction:row-reverse}
 #switch.back svg{transform:rotate(180deg)}
@@ -29,18 +29,31 @@ button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inhe
 #hint{position:fixed;bottom:calc(max(3vh,env(safe-area-inset-bottom)) + 50px);width:100%;text-align:center;color:#ffedf4c9;text-shadow:0 1px 5px #000;font-size:13px;pointer-events:none;animation:hint 6s both}
 @keyframes hint{0%,100%{opacity:0}10%,78%{opacity:1}}
 @media(max-height:500px){#hint{bottom:44px}}
+[hidden]{display:none!important}
+#start{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;background:radial-gradient(ellipse at 50% 34%,#0d1b35,transparent 41%),radial-gradient(ellipse at 50% 63%,#261422,transparent 43%),#010103;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.6}
+#start span{display:block;font:italic 26px Georgia,serif;color:#a7d2ff;animation:breath 2s ease-in-out infinite}
+#start span+span{color:#ffceac;margin-top:14px;animation-delay:.35s}
+@keyframes breath{50%{transform:scale(1.06);opacity:.75}}
+#start p{position:absolute;bottom:8%;width:85%;max-width:380px;font-size:14px;color:#ebecff;animation:showTip 3s both}
+@keyframes showTip{0%,88%{opacity:0}100%{opacity:1}}
+#busy{position:fixed;top:47%;left:0;width:100%;text-align:center;color:#ffdaeb;font-size:14px;pointer-events:none}
 </style>
 </head>
 <body>
 <main>
+<div id="start"><span>Parla</span><span>Sonsuza dek</span><p>Animasyon başlamadıysa bu bağlantıyı Safari veya Chrome’da aç.</p></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="petals" aria-hidden="true" hidden></canvas>
 <canvas id="stage" role="img" aria-label="Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi"></canvas>
+<div id="busy" hidden>Çiçekler hazırlanıyor…</div>
 <button id="play" aria-label="Duraklat" aria-keyshortcuts="Space"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1v16l14-8Z"/></svg></button>
 <div id="hint" hidden>Çevirmek için dokun</div>
 <button id="switch" aria-keyshortcuts="ArrowLeft ArrowRight"><span id="label">Bukete geç</span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 8H18M12 2l6 6-6 6"/></svg></button>
 </main>
-<script id="geometry" type="text/plain">
+<script>
+(function(){
+'use strict';
+function geometry(){
 const {PI,sin,cos,sqrt,abs,max,min,floor,pow,exp}=Math,TAU=2*PI;
 const clamp=x=>max(0,min(1,x));
 function smooth(a,b,x){let p=clamp((x-a)/(b-a));return p*p*(3-2*p)}
@@ -88,7 +101,7 @@ function makeModel(){
   },(u,v,p)=>{
    let tint=.60+.22*u+.12*cos(v*TAU*9+u*3+k)+.17*cos(v*TAU*4-k)+.13*smooth(.68,1,u);
    let col=mix([108,37,75],[255,172,188],tint);
-   return mix(col,[255,224,217],u>.983||u<.02?.84:0)
+   return mix(col,[255,224,217],u>.983||u<.02? .84:0)
   },1.14)
  }
  // Saten bağ
@@ -126,7 +139,7 @@ function makeModel(){
   const pink=tone===0?[255,185,202]:tone===1?[255,132,170]:[255,83,139];
   const throat=tone===0?[216,95,126]:[171,8,69];
   for(let i=0;i<6;i++){
-   let angle=i*PI/3+spin,wide=i%2?.61:.78;
+   let angle=i*PI/3+spin,wide=i%2? .61:.78;
    let spots=Array.from({length:18},()=>[.23+rand()*.47,.22+rand()*.56]);
    surface(42,25,(u,v)=>{
     let w=(v-.5)*wide*pow(sin(u*PI),.79)*(.76+.39*u);
@@ -219,13 +232,13 @@ function makeLilies(){
   const N=unit(normal),f=frame(center,N);
   stems.push(branch(center,N,start));
   for(let j=0;j<6;j++){
-   const angle=spin+j*PI/3,wide=(j%2?.61:.77)*(.95+.12*random()),phase=random()*TAU;
+   const angle=spin+j*PI/3,wide=(j%2? .61:.77)*(.95+.12*random()),phase=random()*TAU;
    const L=length*(.94+.12*random());
    const dots=Array.from({length:100},()=>[.12+random()*.70,random()*.91+.04,.004+.009*random()]);
    function petal(u,v){
     const band=2*v-1,s=sin(PI*u),a=angle+.14*s+.07*u*sin(phase);
     const width=wide*(.61+.53*u)*pow(max(0,s),.77)*(1+.064*sin(19*u+phase)+.035*sin(39*u-phase));
-    const x=.012+(wilt?.39:.99)*u+.094*s,y=band*width*.5;
+    const x=.012+(wilt? .39:.99)*u+.094*s,y=band*width*.5;
     const wave=.047*sin(21*u+phase)*band**4+.022*cos(14*u+phase);
     const z=wilt?u+.08*s:.33*sin(2.95*u)+.046*(j%2)*s-.168*u**5+.07*u*sin(phase);
     const folds=s*(.122*band*band-.039*exp(-abs(band)*11)+wave);
@@ -250,7 +263,7 @@ function makeLilies(){
     for(let i=0;i<260;i++){
      const u=.23+.77*random(),p=petal(u,side);
      const q=petal(clamp(u+.012+random()*.056),side);
-     const fuzz=(.025+.203*random()**4)*(wilt?.7:1);
+     const fuzz=(.025+.203*random()**4)*(wilt? .7:1);
      const off=()=>fuzz*(random()*2-1);
      const e=vec(p,off(),off(),off());
      const birth=time(u)+.37;
@@ -267,12 +280,12 @@ function makeLilies(){
   }
   // Altı polen kesesi ve ortada uzayan dişicik
   for(let j=0;j<7;j++){
-   const a=spin+j*TAU/6,r=j===6?.022:.255+.061*random(),h=j===6?.94:.67+random()*.14;
+   const a=spin+j*TAU/6,r=j===6? .022:.255+.061*random(),h=j===6? .94:.67+random()*.14;
    const line=u=>f(length*r*cos(a)*u**1.53,length*r*sin(a)*u**1.53,length*h*u);
    const col=j===6?[167,232,97]:[255,226,78];
    sheet(67,9,(u,v)=>vec(line(u),.018*cos(v*TAU),.018*sin(v*TAU),.008*cos(v*TAU)),()=>col,u=>start+.23+.54*u,.45);
    const g=frame(line(1),unit(sub(f(-sin(a),cos(a),.24),center)));
-   sheet(23,13,(u,v)=>g(.046*sin(u*PI)*cos(v*TAU),.04*sin(u*PI)*sin(v*TAU),(j===6?.053:.128)*cos(u*PI)),
+   sheet(23,13,(u,v)=>g(.046*sin(u*PI)*cos(v*TAU),.04*sin(u*PI)*sin(v*TAU),(j===6? .053:.128)*cos(u*PI)),
     (u,v)=>j===6?[165,200,76]:mix([151,60,15],[255,156,27],sin(PI*u)*.8+.14*cos(TAU*v)),()=>start+.77,.48)
   }
  }
@@ -308,9 +321,10 @@ function makeLilies(){
  if(n>data.length)throw Error('Lilyum modeli için yeterli alan yok');
  return {points:data.subarray(0,n),count}
 }
-</script>
-<script>
-'use strict';
+
+return [null,makeModel,makeLilies]
+}
+
 const $=id=>document.getElementById(id), stage=$('stage'),ctx=stage.getContext('2d'),sky=$('sky');
 const {PI,sin,cos,sqrt,abs,max,min,floor,pow,exp}=Math,TAU=2*PI;
 const clamp=x=>max(0,min(1,x));
@@ -342,7 +356,7 @@ function makeSky(){
 }
 function shine(x,y,r,color){
  ctx.fillStyle='rgb('+color+')';ctx.beginPath();
- for(let i=0;i<8;i++){let a=i*PI/4,d=i%2?.13:i%4?1.14:.84;ctx.lineTo(x+cos(a)*r*d,y+sin(a)*r*d)}
+ for(let i=0;i<8;i++){let a=i*PI/4,d=i%2? .13:i%4?1.14:.84;ctx.lineTo(x+cos(a)*r*d,y+sin(a)*r*d)}
  ctx.closePath();ctx.fill()
 }
 function twinkle(t){
@@ -502,7 +516,7 @@ function initGPU(){
    }
    vec3 lamp=vec3(.85*camera.y-.42*camera.x,.54,.85*camera.x+.42*camera.y);
    float light=.45+.37*abs(dot(lamp,normal))+.21*clamp((z+1.45)*.35,0.,1.);
-   float sparkle=seed>.995?.68*pow(max(0.,sin(4.*time+seed*9843.)),12.):0.;
+   float sparkle=seed>.995? .68*pow(max(0.,sin(4.*time+seed*9843.)),12.):0.;
    color=rgb*light/255.+sparkle;
   }`);
  const fragment=compile(gl.FRAGMENT_SHADER,`
@@ -542,8 +556,13 @@ function initGPU(){
  }
 }
 flowerCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;flowerCanvas.hidden=true});
-flowerCanvas.addEventListener('webglcontextrestored',()=>{uploaded=false;try{initGPU()}catch{}draw()});
-try{initGPU()}catch{gpu=null}
+flowerCanvas.addEventListener('webglcontextrestored',()=>{uploaded=false;try{initGPU()}catch(error){}draw()});
+let attemptedGL=false;
+function startGPU(){
+ if(attemptedGL)return;
+ attemptedGL=true;
+ try{initGPU()}catch(e){gpu=null;flowerCanvas.hidden=true}
+}
 // Buket açılırken kamera öne gelir. Sonrasında açıyı kullanıcı belirler.
 const play=$('play'),touches=new Map();
 let camera,gesture,ignoreClick=false,redraw=false;
@@ -605,39 +624,57 @@ play.onclick=e=>{
 function cameraKeys(e){
  const key=e.key.toLowerCase(),step=min(W,space)*.032;
  const controls={a:[-step,0],d:[step,0],w:[0,step],s:[0,-step],'+':[0,0,1.14],'=':[0,0,1.14],'-':[0,0,1/1.14]};
- if(Object.hasOwn(controls,key)){e.preventDefault();moveCamera(...controls[key])}
+ if(Object.prototype.hasOwnProperty.call(controls,key)){e.preventDefault();moveCamera(...controls[key])}
 }
 let model,buffer=document.createElement('canvas'),pixels,depth,paint;
 const scenes=[null,null,null];
+const pending=[false,false,false];
 function useScene(){
- model=scenes[mode]?.points;
- if(!model)flowerCanvas.hidden=true;
- uploaded=false
+ model=scenes[mode]&&scenes[mode].points;
+ flowerCanvas.hidden=true;
+ uploaded=false;
+ if(mode){
+  startGPU();
+  if(!model)prepare(mode)
+ }
+ $('busy').hidden=!mode||!!model
 }
-function prepare(){
- const src=$('geometry').textContent;
- function receive(id,scene){
-  scenes[id]=scene;
-  if(id===mode){useScene();draw()}
+function prepare(id){
+ if(pending[id]||scenes[id])return;
+ pending[id]=true;
+ let worker,url,deadline,done=false;
+ function stop(){
+  if(worker)worker.terminate();
+  if(url)URL.revokeObjectURL(url);
+  clearTimeout(deadline)
+ }
+ function receive(scene){
+  scenes[id]=scene;pending[id]=false;
+  if(id===mode){useScene();redraw=true}
  }
  function fallback(){
-  const build=Function(src+';return [null,makeModel,makeLilies]')();
-  if(!scenes[1]){
-   const points=build[1]();receive(1,{points,count:points.length/12})
-  }
-  if(!scenes[2])receive(2,build[2]())
+  if(done)return;
+  done=true;stop();
+  setTimeout(function(){
+   try{
+    const result=geometry()[id]();
+    receive(id===1?{points:result,count:result.length/12}:result)
+   }catch(error){pending[id]=false;if(id===mode)showProblem(error)}
+  },45)
  }
  try{
-  const code=src+`
-  function send(id,scene){postMessage({id,scene},[scene.points.buffer])}
-  const points=makeModel();send(1,{points,count:points.length/12});
-  send(2,makeLilies());`;
-  const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
-  const worker=new Worker(url);
-  const stop=()=>{worker.terminate();URL.revokeObjectURL(url)};
-  worker.onmessage=({data})=>{receive(data.id,data.scene);if(data.id===2)stop()};
-  worker.onerror=()=>{stop();fallback()}
- }catch{fallback()}
+  const code='const result=('+geometry.toString()+')()['+id+']();'+
+    'const scene=result.points?result:{points:result,count:result.length/12};'+
+    'postMessage(scene,[scene.points.buffer]);';
+  url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+  worker=new Worker(url);
+  worker.onmessage=function(event){
+   if(done)return;
+   done=true;stop();receive(event.data)
+  };
+  worker.onerror=function(e){e.preventDefault();fallback()};
+  deadline=setTimeout(fallback,10000)
+ }catch(e){fallback()}
 }
 
 // Derinlik tamponu, yakındaki taç yapraklarını önde tutar.
@@ -650,8 +687,8 @@ function renderFlowers(t){
  const middle=mode===2?center+size*max(0,zoom-1)*.083:center+size*(-.03+max(0,zoom-1)*.232*ce+.036*se),fade=1;
  if(gpu){
   flowerCanvas.hidden=false;flowerCanvas.style.opacity=fade;
-  gpu(t,unitSize,middle,co,si,ce,se);
-  return
+  try{gpu(t,unitSize,middle,co,si,ce,se);return}
+  catch(e){gpu=null;flowerCanvas.hidden=true}
  }
  const ratio=min(dpr,505/size),dim=Math.ceil(W*ratio),height=Math.ceil(H*ratio);
  if(dim<2||height<2)return;
@@ -772,7 +809,7 @@ function drawBouquet(t){
  function flight(u){
   const p=smooth(0,1.88,u),a=(u-1.88)*1.28;
   const x=u<1.88?-.46+.83*p:.37*cos(a);
-  const y=u<1.88?.27-.49*p-.132*sin(PI*p):-.22-.135*sin(a)*sin(a)-.084*smooth(1.88,3.8,u)+.032*sin(4*u);
+  const y=u<1.88? .27-.49*p-.132*sin(PI*p):-.22-.135*sin(a)*sin(a)-.084*smooth(1.88,3.8,u)+.032*sin(4*u);
   return [W/2+x*size,center+max(-.417,y)*size]
  }
  let [x,y]=flight(t),[x0,y0]=flight(t-.025);
@@ -790,17 +827,18 @@ function drawBouquet(t){
 }
 
 function resize(){
- W=stage.clientWidth;H=stage.clientHeight;dpr=min(2,window.devicePixelRatio||1);
+ W=stage.clientWidth||window.innerWidth||375;H=stage.clientHeight||window.innerHeight||667;
+ dpr=min(2,window.devicePixelRatio||1,sqrt(2200000/(W*H)));
  for(let el of [sky,stage]){
   el.width=Math.round(W*dpr);el.height=Math.round(H*dpr);el.getContext('2d').scale(dpr,dpr)
  }
  flowerCanvas.width=Math.round(W*min(dpr,1.5));flowerCanvas.height=Math.round(H*min(dpr,1.5));
  let top=H*.037;
- let bottom=$('switch').getBoundingClientRect().top;
+ let bottom=$('switch').getBoundingClientRect().top||H-58;
  space=max(1,bottom-top);center=top+space/2;
  portrait=space>W*1.2;
  let major=portrait?space:W,minor=portrait?W:space;
- radius=max(1,min(minor*.406,major*(portrait?.208:.192)));
+ radius=max(1,min(minor*.406,major*(portrait? .208:.192)));
  offset=min(major*.246,radius*1.28);
  makeSky();makeWords();draw()
 }
@@ -815,7 +853,7 @@ function setPaused(p){
  $('play').setAttribute('aria-label',p?'Devam et (Boşluk)':'Duraklat (Boşluk)')
 }
 function choose(next){
- mode=(next+3)%3;time=0;useScene();resetCamera();setPaused(false);
+ mode=(next+3)%3;time=mode?0:.36;useScene();resetCamera();setPaused(false);
  $('label').textContent=['Bukete geç','Lilyumlara geç','Yazılara git'][mode];
  $('switch').classList.toggle('back',mode===2);
  stage.setAttribute('aria-label',mode===2?'Işık telleriyle çevrili pembe lilyumlar. Çevirmek için dokun.':mode===1?'Lilyum buketi ve mavi kelebek. Çevirmek için dokun, yakınlaştırmak için iki parmağını veya fare tekerleğini kullan.':'Birleşince pembe renkte parlayan ve kalp gibi atan iki yuvarlak sözcük küresi');
@@ -825,7 +863,7 @@ $('switch').onclick=()=>choose(mode+1);
 
 async function fullscreen(){
  if(!document.fullscreenEnabled)return;
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(error){}
 }
 let usingTab=false;
 document.addEventListener('pointerdown',()=>usingTab=false);
@@ -843,17 +881,44 @@ document.addEventListener('keydown',e=>{
  }else if(e.code==='KeyR')choose(mode);
  else if(e.code==='KeyF')fullscreen()
 });
-let last=0;
-function tick(now){
- if(now-last>(mode?29:15)){
-  if(!paused&&(!mode||model))time+=min(.12,(now-last)/1000);
-  if(!paused||redraw){draw();redraw=false}
-  last=now
- }
- requestAnimationFrame(tick)
+let last=0,lastFrame=0,failed=false;
+function showProblem(err){
+ failed=true;
+ $('start').hidden=false;
+ console.error(err)
 }
-window.addEventListener('resize',resize);
-resize();prepare();requestAnimationFrame(tick);
+function step(){
+ const now=Date.now();
+ if(failed||document.hidden||now-last<(mode?30:15))return;
+ const dt=min(.15,max(0,(now-last)/1000));last=now;
+ if(!paused&&(!mode||model))time+=dt;
+ if(!paused||redraw){
+  try{draw();redraw=false}
+  catch(e){showProblem(e)}
+ }
+}
+function loop(){
+ lastFrame=Date.now();step();
+ if(!failed&&window.requestAnimationFrame)window.requestAnimationFrame(loop)
+}
+function resume(){
+ if(failed||document.hidden)return;
+ try{resize();last=Date.now();redraw=true}catch(e){showProblem(e)}
+}
+window.addEventListener('resize',resume);
+window.addEventListener('pageshow',resume);
+document.addEventListener('visibilitychange',resume);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resume);
+// Uygulama içi tarayıcı ilk kareyi geciktirse bile yazılar hemen görünür.
+time=.42;
+resize();
+$('start').hidden=true;
+last=Date.now();
+loop();
+setInterval(function(){
+ if(!failed&&!document.hidden&&Date.now()-lastFrame>180)step()
+},40);
+})();
 </script>
 </body>
 </html>
