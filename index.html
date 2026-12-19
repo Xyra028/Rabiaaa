@@ -92,6 +92,57 @@ button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inhe
  #care.mani #mirror:before{padding-top:91.15%}
 }
 
+#nailActions{display:none}
+#care.mani{background-color:#f6c7c3;background-size:28px 28px;color:#693948}
+#care.mani #mirror,#care.mani #dresser{border:2px solid #9b5962;box-shadow:0 3px #c47d77;background:#fff6ed;border-radius:17px}
+#care.mani #mirror{background:#f9d5d2}
+#care.mani #mirror:after{box-shadow:inset 0 0 0 3px #fff7eb9e;border-radius:15px}
+#care.mani #nailActions{display:flex;position:absolute;top:8px;left:8px;right:8px;justify-content:space-between;pointer-events:none}
+#care.mani #nailActions button{min-height:35px;border:1px solid #d79794;background:#fffaf1e8;pointer-events:auto;font-size:13px}
+#care.mani button{border:1.5px solid #e7bbbb;color:#733747;background:#fffdfa;box-shadow:0 1px 1px #b86b692e;gap:5px;font-size:14px;padding:5px 6px;border-radius:10px}
+#care.mani svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#care.mani button.on{box-shadow:inset 0 0 0 1px #b94966;background:#ffe1df;color:#902745;border-color:#b94966}
+#care.mani header button{border-color:#a36268;padding:6px 12px}
+#care.mani #careEnd,#care.mani .nailTabs button.on{background:#aa3d5c;color:#fffaf1;border-color:#9b3450;box-shadow:none}
+#care.mani #dresser{padding:12px;gap:10px}
+#care.mani #dresser p{font-size:13px;font-weight:500}
+#care.mani #dresser .nailTabs{background:#f7e1dc;border-radius:12px;padding:3px;gap:1px}
+#care.mani .nailTabs button:not(.on){background:none;border-color:transparent;box-shadow:none}
+#care.mani #dresser .fingerNav{display:flex;align-items:center;justify-content:center;gap:9px}
+#care.mani #dresser .fingerNav button{font-size:24px;min-height:34px;width:42px;height:34px;padding:0 0 3px}
+#care.mani #dresser .fingerNav strong{font-size:14px;min-width:115px}
+#care.mani #dresser .palette{gap:8px}
+#care.mani #dresser .palette>*{width:100%;max-width:38px;aspect-ratio:1;height:auto;min-height:0;justify-self:center;border-radius:50%;box-shadow:inset 1px 3px 3px #ffffff4d,inset -1px -2px 2px #74313c26;border:1px solid #8f435637}
+#care.mani #dresser .palette .on,#care.mani #dresser .palette .selected{outline:2px solid #90334e;outline-offset:2px}
+#care.mani #dresser .samples button{padding:6px 1px;font-size:13px}
+#care.mani #dresser .samples canvas{height:60px;width:40px}
+#care.mani #dresser .cuts button,#care.mani #dresser .extras button{flex-direction:column;font-size:13px;padding:4px 0;gap:3px}
+#care.mani #dresser .cuts canvas,#care.mani #dresser .extras canvas{width:23px;height:34px;image-rendering:auto}
+#care.mani #dresser .lengths span{font-size:13px}
+#care.mani #dresser .brushes button{font-size:13px;padding:4px 1px}
+#care.mani #dresser .extras svg{height:34px}
+@media(max-height:675px),(max-width:360px){
+ #care.mani #dresser{padding:8px;gap:6px}
+ #care.mani #dresser .palette{gap:6px}
+ #care.mani button{font-size:12px;min-height:35px;padding:3px;gap:3px}
+ #care.mani #dresser .extras button,#care.mani #dresser .cuts button,#care.mani #dresser .brushes button,#care.mani #dresser p,#care.mani #dresser .samples button{font-size:12px}
+ #care.mani #dresser .extras canvas,#care.mani #dresser .cuts canvas{width:18px;height:26px}
+ #care.mani #dresser .extras svg{height:26px}
+ #care.mani #nailActions button{font-size:12px;min-height:30px}
+ #care.mani #nailActions{top:5px;left:5px;right:5px}
+ #care.mani #dresser .palette>*{max-width:30px}
+}
+@media(orientation:portrait) and (min-height:676px) and (min-width:361px){
+ #care.mani #careBox{height:min(100%,calc(min(91vw,438px) + 350px));grid-template-rows:auto minmax(0,1fr) 290px}
+ #care.mani #dresser{align-self:start}
+ #care.mani #dresser .samples button{padding:10px 1px}
+ #care.mani #dresser .samples canvas{height:72px;width:48px}
+}
+@media (orientation:landscape) and (min-width:760px) and (min-height:520px){
+ #care.mani #careBox{height:min(100%,540px)}
+ #care.mani #dresser{min-height:290px}
+}
+
 #farm{--safeTop:env(safe-area-inset-top,0px);--safeBottom:env(safe-area-inset-bottom,0px);pointer-events:auto;touch-action:none;-webkit-touch-callout:none;image-rendering:pixelated;background:#97c545;box-sizing:content-box;position:fixed;top:0;left:0;width:100%;height:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .farming #play,.farming #stage,.farming #petals,.farming #sky,.farming #hint,.farming #busy{display:none!important}
 .farming #switch{bottom:env(safe-area-inset-bottom,0px);min-height:clamp(28px,6vh,46px);color:#fff6ce;font-weight:bold;text-shadow:1px 1px #482537,0 1px 3px #482537,0 0 5px #482537;font-size:clamp(12px,1.9vh,16px)}
@@ -110,7 +161,7 @@ button{font:inherit;outline-offset:3px;cursor:pointer;background:none;color:inhe
 <section id="care" aria-label="Bakım odası" hidden>
  <div id="careBox">
   <header><button id="careBack">‹ Bahçe</button><h2 id="careTitle">Bakım odası</h2><button id="careEnd">Bitti</button></header>
-  <div id="mirror"><canvas id="portrait" width="216" height="204"></canvas><canvas id="nails" width="960" height="875" hidden></canvas></div>
+  <div id="mirror"><canvas id="portrait" width="216" height="204"></canvas><canvas id="nails" width="960" height="875" hidden></canvas><div id="nailActions"></div></div>
   <div id="dresser"></div>
  </div>
 </section>
@@ -2003,7 +2054,7 @@ function createGarden(){
   const polish=['#f5c4bf','#f8ebd8','#f6a7cb','#ec667e','#c1264d','#812043','#65382f','#36253a','#ffc17e','#ffdf8c','#91cdaf','#7ec8dd','#7c94de','#bd91d6','#fffafa'];
   const ornaments=['Pembe uç','Beyaz uç','İnci','Fiyonk','Leopar','Kedi','Çiçek'];
   const nailKey='rabia-manikur-v1';
-  let nailTab=0,zoomed=false,finger=2,paintColor=polish[4],brush=12,undo=[],nailHint,polishMode='brush';
+  let nailTab=0,zoomed=false,finger=2,paintColor=polish[4],brush=12,undo=[],polishMode='brush';
   function design(k){
    const sets=[[[0,2],[0,3],[0,2],[0,2],[0,2]],[[0],[0],[0],[0],[0]],[[4],[],[4],[5],[]],[[1],[1,6],[1,6],[1],[1]]];
    return {model:k,shape:k===3?0:2,size:k===1?1:2,items:sets[k].map((deco,i)=>({
@@ -2082,8 +2133,8 @@ function createGarden(){
   function drawNail(a,n,shape){
    a.save();a.lineCap='round';a.lineJoin='round';
    const outline=tips[shape]+'C21 67 14 75 0 75C-14 75 -21 67 -20 46Z';
-   a.shadowColor='#792c3ca8';a.shadowBlur=5;a.shadowOffsetY=3;
-   const nail=path(a,outline,n.color,'#ad6465',.95);a.shadowColor='transparent';
+   a.shadowColor='#8729456b';a.shadowBlur=5;a.shadowOffsetY=3;
+   const nail=path(a,outline,n.color,'#b86569',.72);a.shadowColor='transparent';
    a.clip(nail);
    for(const s of n.strokes){
     a.strokeStyle=s.c;a.lineWidth=s.w;a.beginPath();a.moveTo(s.p[0],s.p[1]);
@@ -2095,113 +2146,189 @@ function createGarden(){
    path(a,'M14 35 Q20 58 9 65 Q17 54 14 35','#fff9edb8');
    ellipse(a,-10,48,1.5,3.5,'#fff9');a.restore()
   }
-  const fingers=[[48,154,-.17,.87],[108,118,-.07,1],[171,100,.015,1.04],[236,126,.12,1],[314,236,.49,1.11]];
+  const fingers=[[62,154,.025,.70],[119,118,.145,.8],[181,101,.213,.83],[238,130,.315,.8],[301,246,.78,.9]];
   function pose(i){
-   const [x,y,angle,k]=fingers[i],scale=[.68,.9,1.08][set.size];
-   return zoomed?{x:192,y:304,a:0,sx:3.36,sy:3.36*scale}:{x,y,a:angle,sx:k,sy:k*scale}
+   const [x,y,angle,k]=fingers[i],scale=[.66,.88,1.08][set.size];
+   return zoomed?{x:192,y:301,a:0,sx:3.08,sy:3.12*scale}:{x,y,a:angle,sx:k,sy:k*scale}
   }
-  function fingerArt(a,i){
-   const {x,y,a:angle,sx,sy}=pose(i);
-   a.save();a.translate(x,y);a.rotate(angle);a.scale(sx,sx);
-   const skin=shade(a,-30,0,30,0,['#c77864','#ea9e83','#ffc6a7','#ffc9ae','#f7b092','#d98972']);
-   const f='M-30 137 Q-28 58 -27 -15 C-26 -61 24 -61 27 -15 L31 137Z';
-   path(a,f,skin);
-   for(const dy of [36,40,80])path(a,'M-16 '+dy+'q15 5 29 0',null,'#ad52423b',1.4);
-   if(i===1){
-    path(a,'M-29 83 Q0 96 29 83',null,'#a2602c',6);
-    for(let j=-3;j<=3;j++){
-     const Y=89-j*j*.7;
-     if(j%2)ellipse(a,j*9,Y,3.1,3.2,'#f7bb4f');else gem(a,j*9,Y,6)
+  function soft(a,x,y,w,h,color,angle=0){
+   a.save();a.translate(x,y);a.rotate(angle);a.scale(w,h);
+   const grad=a.createRadialGradient(0,0,0,0,0,1);
+   grad.addColorStop(0,color);grad.addColorStop(1,color.slice(0,7)+'00');
+   a.fillStyle=grad;a.fillRect(-1,-1,2,2);a.restore()
+  }
+  function sleeve(a){
+   a.save();a.translate(18,257);a.rotate(.255);
+   a.shadowColor='#8a4d4666';a.shadowBlur=19;a.shadowOffsetY=-5;
+   path(a,'M0 2 Q103 -7 222 2L224 180H-5Z','#e7d6cb');a.shadowColor='transparent';
+   for(let j=0;j<19;j++){
+    const x=j*12,y=(j-9)**2*.064+sin(j*3.1);
+    const rib=shade(a,-6,0,6,0,['#cfbdb8','#f5e7dd','#fffaf2','#f9eee7','#e5d2c9']);
+    a.save();a.translate(x,y);
+    path(a,'M-6 162V5C-6 -4 6 -4 6 5V162Z',rib);
+    for(let k=5;k<160;k+=6){
+     path(a,'M-4 '+k+'q1 4 4 4q3 0 4 -4',null,'#b4a19c40',1.05);
+     path(a,'M-4 '+(k+1)+'q1 4 4 4q3 0 4 -4',null,'#fffaf2aa',1.1)
     }
-   }
-   a.scale(1,sy/sx);a.translate(0,-75);
-   drawNail(a,set.items[i],set.shape);a.restore()
-  }
-  function renderHand(){
-   const a=nc;a.setTransform(2.5,0,0,2.5,0,0);
-   a.fillStyle='#f5d8d1';a.fillRect(0,0,384,350);
-   for(let j=0;j<28;j++){
-    const x=j*83%384,y=j*43%350;
-    ellipse(a,x,y,1.4,4,'#fff7df');ellipse(a,x,y,4,1.4,'#fff7df')
-   }
-   if(zoomed){fingerArt(a,finger);return}
-   const skin=shade(a,50,150,284,300,['#e79478','#ffc3a5','#f8b797','#eea281']);
-   path(a,'M36 199 Q57 245 89 200 Q104 182 150 186 L212 171 L258 165 Q246 266 305 205 L344 251 Q308 326 247 367 H71Z',skin);
-   for(let i=0;i<5;i++)fingerArt(a,i);
-   path(a,'M44 218 Q120 174 235 192 Q275 220 296 268 L259 349 H67Z',shade(a,168,190,168,278,['#ffc09d00','#f9b89d','#f6af91']));
-   a.save();a.translate(17,275);a.rotate(.15);
-   for(let j=0;j<3;j++){
-    a.fillStyle=['#9a6f7470','#8bacc4','#cbe1eb'][j];a.fillRect(8+j,1+j*3,305-j*3,135)
-   }
-   for(let i=0;i<23;i++){
-    const x=10+i*13;
-    ellipse(a,x+7,9,7,7,'#dfedf7');
-    a.fillStyle=shade(a,x,0,x+13,0,['#92acc5','#d4e8f3','#e5f3f5','#a6c2d7']);a.fillRect(x,9,13,126);
-    for(let j=14;j<120;j+=8)path(a,'M'+(x+2)+' '+j+'l5 4 4 -4',null,'#8cabb839',1.2)
+    a.restore()
    }
    a.restore()
   }
+  const skinLayer=document.createElement('canvas');
+  skinLayer.width=hand.width;skinLayer.height=hand.height;
+  let lastZoom=null;
+  function paintSkin(){
+   const a=skinLayer.getContext('2d');a.setTransform(2.5,0,0,2.5,0,0);
+   a.fillStyle=shade(a,0,0,350,350,['#ffefe7','#f9d5d2','#f2c0bf']);a.fillRect(0,0,384,350);
+   for(let j=0;j<18;j++){
+    const x=(j*107+29)%384,y=(j*43+22)%350;
+    ellipse(a,x,y,1,4,'#fff8ee');ellipse(a,x,y,3.6,.95,'#fff8ee')
+   }
+   const light='#ffdfc9',mid='#f6bda8',edge='#d98980';
+   if(zoomed){
+    const skin=shade(a,106,0,278,0,[edge,'#f1ad9a',light,'#ffdac2',mid,edge]);
+    a.shadowBlur=26;a.shadowColor='#c2757580';
+    path(a,'M107 370Q111 324 115 258C118 132 266 132 269 258Q273 330 277 370Z',skin);
+    a.shadowColor='transparent';soft(a,192,272,87,80,'#eb7d8777');return
+   }
+   // Parmak araları ve bilek, tek bir kesintisiz el çizgisi.
+   const outline='M61 372 C56 316 38 270 41 212 Q42 179 44 141 C45 112 77 110 80 138 Q81 163 81 185 Q82 207 86 180 C91 159 94 135 100 103 C105 70 143 74 141 105 Q137 135 132 163 C129 185 135 186 140 160 Q150 118 163 82 C173 53 210 59 205 91 Q199 126 189 161 C182 188 191 191 199 166 Q209 134 223 108 C238 83 273 96 262 128 Q248 169 235 208 C226 238 222 257 233 261 C245 266 263 248 280 234 Q295 221 309 216 C333 207 352 228 332 250 C316 268 301 281 285 301 Q249 346 198 379Z';
+   a.save();a.shadowColor='#a44c5452';a.shadowBlur=29;a.shadowOffsetX=12;a.shadowOffsetY=14;
+   const contour=path(a,outline,shade(a,34,235,271,295,['#e5988c',mid,'#ffd3bc','#fecab4','#f4b6a0','#e79689']));
+   a.shadowColor='transparent';a.clip(contour);
+   for(let i=0;i<5;i++){
+    const [x,y,angle,k]=fingers[i],r=[18,21,22,21,23][i];
+    a.save();a.translate(x,y);a.rotate(angle);
+    soft(a,0,21,r+11,124,'#ffccb7ed');
+    soft(a,-5,44,r*.83,116,'#ffe3ccc9');
+    soft(a,r-1,8,12,123,'#b8585579');
+    soft(a,1-r,47,9,98,'#cc70695e');
+    soft(a,1,-3,r+3,38,'#ee85909c');
+    for(const off of [22,61]){
+     const l=i===4?30:off;
+     soft(a,0,l,18,10,'#d1716838');
+     path(a,'M-10 '+l+'q7 3 19 -1 M-6 '+(l+3)+'q5 2 10 0',null,'#b5695c44',.83);
+     if(i===4)break
+    }
+    a.restore()
+   }
+   for(const [x,y] of [[83,183],[134,165],[189,171],[236,249]])soft(a,x,y,12,57,'#b45d5d64',.18);
+   soft(a,109,253,118,67,'#ffdfcc6b');soft(a,251,291,79,39,'#ffdec58a',-.81);
+   a.restore();
+   sleeve(a)
+  }
+  function renderHand(){
+   if(lastZoom!==zoomed){paintSkin();lastZoom=zoomed}
+   const a=nc;a.setTransform(1,0,0,1,0,0);a.drawImage(skinLayer,0,0);
+   a.setTransform(2.5,0,0,2.5,0,0);
+   for(let i=0;i<5;i++){
+    if(zoomed&&i!==finger)continue;
+    const {x,y,a:angle,sx,sy}=pose(i);
+    a.save();a.translate(x,y);a.rotate(angle);a.scale(sx,sy);a.translate(0,-75);
+    drawNail(a,set.items[i],set.shape);a.restore();
+    if(!zoomed&&nailTab>=2&&finger===i){
+     const bx=x-13*sin(angle),by=y+13*cos(angle);
+     ellipse(a,bx,by,6,6,'#fff6ed');ellipse(a,bx,by,4,4,'#b63e61')
+    }
+   }
+  }
 
-
+  const fingerNames=['Serçe parmak','Yüzük parmağı','Orta parmak','İşaret parmağı','Başparmak'];
+  const icons={
+   undo:'M8 4L3 9l5 5M4 9h10a6 6 0 010 12H9',
+   zoom:'M17 17l5 5M18 10A8 8 0 112 10a8 8 0 0116 0M10 6v8M6 10h8',
+   out:'M17 17l5 5M18 10A8 8 0 112 10a8 8 0 0116 0M6 10h8',
+   fine:'M19 3L8 14M7 14c-4 1-2 5-5 7 6 0 10-3 5-7Z',
+   thick:'M20 4l-9 10-4-4 9-9zM6 11l5 5-5 5-5-5z',
+   fill:'M10 2C8 8 3 11 3 15a7 7 0 0014 0c0-4-5-7-7-13ZM7 15q0 3 3 3',
+   clean:'M4 17a2 2 0 010-3L14 4q2-2 4 0l3 3q2 2 0 4L11 21H8zM8 10l7 7M10 21h12'
+  };
+  function symbol(b,id){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+   const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[id]);
+   svg.appendChild(p);b.prepend(svg)
+  }
   function manicure(){
    layout('mani','Manikür');zoomed=false;nailTab=0;controls()
   }
   function updateNails(){saveNails();controls()}
+  function option(text,fn,parent,active){
+   const b=button(text,fn,parent,active);
+   b.setAttribute('aria-pressed',String(active));return b
+  }
+  function preview(b,n,shape){
+   const pic=document.createElement('canvas');pic.width=108;pic.height=160;b.prepend(pic);
+   const a=pic.getContext('2d');a.translate(54,5);a.scale(1.96,1.96);drawNail(a,n,shape)
+  }
   function controls(){
    desk.innerHTML='';renderHand();
-   const top=group();
-   if(zoomed)button('‹ Önceki',()=>{finger=(finger+4)%5;controls()},top);
-   button(zoomed?'Tüm el':'Büyüt',()=>{zoomed=!zoomed;controls()},top,zoomed);
-   if(zoomed)button('Sonraki ›',()=>{finger=(finger+1)%5;controls()},top);
-   button('Geri al',()=>{if(undo.length){set=JSON.parse(undo.pop());updateNails()}},top).disabled=!undo.length;
-   const tabs=group('row compact');
-   ['Model','Şekil','Oje','Süs'].forEach((label,i)=>button(label,()=>{nailTab=i;controls()},tabs,nailTab===i));
+   const actions=$('nailActions');actions.innerHTML='';
+   const revert=button('Geri al',()=>{if(undo.length){set=JSON.parse(undo.pop());updateNails()}},actions);
+   revert.disabled=!undo.length;symbol(revert,'undo');
+   const magnify=button(zoomed?'Tüm el':'Büyüt',()=>{zoomed=!zoomed;controls()},actions);
+   symbol(magnify,zoomed?'out':'zoom');
+   const tabs=group('row nailTabs');
+   ['Modeller','Şekil','Oje','Süsler'].forEach((label,i)=>option(label,()=>{
+    nailTab=i;if(i<2)zoomed=false;controls()
+   },tabs,nailTab===i));
+   if(zoomed||nailTab>=2){
+    const nav=group('fingerNav');
+    const change=d=>{finger=(finger+d+5)%5;controls()};
+    button('‹',()=>change(-1),nav).setAttribute('aria-label','Önceki tırnak');
+    const current=document.createElement('strong');current.setAttribute('aria-live','polite');
+    current.textContent=fingerNames[finger];nav.appendChild(current);
+    button('›',()=>change(1),nav).setAttribute('aria-label','Sonraki tırnak')
+   }
+   hand.setAttribute('aria-label',zoomed?fingerNames[finger]:'Manikür önizlemesi');
    if(nailTab===0){
-    const samples=group();
+    say('Seçtiğin model tüm tırnaklara uygulanır.');
+    const samples=group('row samples');
     styles.forEach((name,i)=>{
-     const b=button(name,()=>{snapshot();set=design(i);zoomed=false;updateNails()},samples,set.model===i);
+     const b=option(name,()=>{snapshot();set=design(i);zoomed=false;updateNails()},samples,set.model===i);
      b.classList.add('sample');
-     const pic=document.createElement('canvas');pic.width=120;pic.height=174;b.prepend(pic);
-     const a=pic.getContext('2d'),sample=design(i);a.translate(60,8);a.scale(2.1,2.1);drawNail(a,sample.items[[1,0,2,1][i]],sample.shape)
-    });
-    nailHint=say('Bir model seç veya ojeyle kendin boya.')
+     const sample=design(i);preview(b,sample.items[[1,0,2,1][i]],sample.shape)
+    })
    }else if(nailTab===1){
-    const shapesRow=group();shapes.forEach((name,i)=>button(name,()=>{snapshot();set.shape=i;updateNails()},shapesRow,set.shape===i));
-    const sizes=group();
-    ['Kısa','Orta','Uzun'].forEach((name,i)=>button(name,()=>{snapshot();set.size=i;updateNails()},sizes,set.size===i));
-    nailHint=say('Şekil ve uzunluk tüm tırnaklara uygulanır.')
+    say('Tüm tırnakların şeklini ve uzunluğunu seç.');
+    const shapesRow=group('row cuts');
+    shapes.forEach((name,i)=>{
+     const b=option(name,()=>{snapshot();set.shape=i;updateNails()},shapesRow,set.shape===i);
+     preview(b,{color:'#e4a29e',strokes:[],deco:[1]},i)
+    });
+    const sizes=group('row lengths');
+    const title=document.createElement('span');title.textContent='Uzunluk';sizes.appendChild(title);
+    ['Kısa','Orta','Uzun'].forEach((name,i)=>option(name,()=>{snapshot();set.size=i;updateNails()},sizes,set.size===i))
    }else if(nailTab===2){
     const colors=group('palette');
     polish.forEach((color,i)=>{
-     const b=button('',()=>{paintColor=color;controls()},colors);
+     const b=option('',()=>{paintColor=color;if(polishMode==='clear')polishMode='brush';controls()},colors,paintColor===color);
      b.setAttribute('aria-label',['Pudra','Krem','Pembe','Mercan','Vişne','Bordo','Kahve','Siyah','Şeftali','Sarı','Nane','Mavi','Lacivert','Lila','Beyaz'][i]);
-     b.style.background=color;if(paintColor===color)b.classList.add('selected')
+     b.style.background=color
     });
     const lab=document.createElement('label'),inp=document.createElement('input');lab.className='swatch';lab.textContent='+';
     inp.type='color';inp.value=paintColor;inp.setAttribute('aria-label','Özel renk');lab.appendChild(inp);colors.appendChild(lab);
     if(!polish.includes(paintColor)){lab.style.background=paintColor;lab.classList.add('selected')}
-    inp.onchange=()=>{paintColor=inp.value;controls()};
-    const tools=group();
-    for(const [s,width] of [['İnce',3],['Kalın',12]])button(s,()=>{polishMode='brush';brush=width;controls()},tools,polishMode==='brush'&&brush===width);
-    button('Doldur',()=>{polishMode='fill';controls()},tools,polishMode==='fill');
-    button('Temizle',()=>{polishMode='clear';controls()},tools,polishMode==='clear');
-    nailHint=say(polishMode==='brush'?'Boyamak için tırnakta parmağını gezdir.':polishMode==='fill'?'Tek renk boyamak için tırnağa dokun.':'Ojeyi ve süsleri silmek için tırnağa dokun.')
+    inp.onchange=()=>{paintColor=inp.value;if(polishMode==='clear')polishMode='brush';controls()};
+    const tools=group('row brushes');
+    for(const [s,width,id] of [['İnce',3,'fine'],['Kalın',12,'thick']])
+     symbol(option(s,()=>{polishMode='brush';brush=width;controls()},tools,polishMode==='brush'&&brush===width),id);
+    symbol(option('Doldur',()=>{polishMode='fill';controls()},tools,polishMode==='fill'),'fill');
+    symbol(option('Sil',()=>{polishMode='clear';controls()},tools,polishMode==='clear'),'clean');
+    say(polishMode==='brush'?'Renk seçip tırnağın üzerinde sürükle.':polishMode==='fill'?'Tek renge boyamak için tırnağa dokun.':'Ojeyi ve süsleri silmek için tırnağa dokun.')
    }else{
-    const tools=group('tools compact');
-    ornaments.forEach((name,i)=>button(name,()=>{
-     snapshot();const n=set.items[finger];
-     if(n.deco.includes(i))n.deco=n.deco.filter(d=>d!==i);
-     else {if(i<2)n.deco=n.deco.filter(d=>d>=2);n.deco.push(i)}
-     updateNails()
-    },tools,set.items[finger].deco.includes(i)));
-    button('Sade',()=>{snapshot();set.items[finger].deco=[];updateNails()},tools);
-    nailHint=say('Tırnağa dokun, ardından bir süs seç.')
-   }
-   if(nailTab===3||zoomed)nailHint.textContent=['Serçe parmak','Yüzük parmağı','Orta parmak','İşaret parmağı','Başparmak'][finger]+' · '+nailHint.textContent;
-   if(nailTab===3&&!zoomed){
-    const {x,y,a,sx,sy}=pose(finger);
-    nc.save();nc.translate(x,y);nc.rotate(a);nc.scale(sx,sy);nc.translate(0,-75);
-    path(nc,tips[set.shape]+'C21 67 14 75 0 75C-14 75 -21 67 -20 46Z',null,'#9e285a',2);nc.restore()
+    const tools=group('tools extras');
+    ornaments.forEach((name,i)=>{
+     const b=option(name,()=>{
+      snapshot();const n=set.items[finger];
+      if(n.deco.includes(i))n.deco=n.deco.filter(d=>d!==i);
+      else {if(i<2)n.deco=n.deco.filter(d=>d>=2);n.deco.push(i)}
+      updateNails()
+     },tools,set.items[finger].deco.includes(i));
+     preview(b,{color:i===4?'#fff0e2':'#e6aaa5',deco:[i],strokes:[]},2)
+    });
+    const clear=button('Sıfırla',()=>{snapshot();set.items[finger].deco=[];updateNails()},tools);
+    symbol(clear,'clean');say('Tırnağı seç. Süse tekrar dokunursan çıkar.')
    }
   }
   function nailLocal(p,i){
@@ -2213,11 +2340,13 @@ function createGarden(){
    for(let i=0;i<5;i++){
     if(zoomed&&i!==finger)continue;
     const [x,y]=nailLocal(p,i),d=abs(x)+abs(y-38)*.32;
-    if(abs(x)<26&&y>=-6&&y<=83&&d<best){best=d;index=i}
+    if(abs(x)<31&&y>=-9&&y<=89&&d<best){best=d;index=i}
    }
    if(index<0){drag=null;return}
    finger=index;
-   if(nailTab!==2){if(nailTab!==3)zoomed=!zoomed;controls();return}
+   if(nailTab!==2){if(nailTab<2)zoomed=!zoomed;controls();return}
+   const [px,py]=nailLocal(p,index);
+   if(abs(px)>23||py< -3||py>78){drag=null;controls();return}
    snapshot();const n=set.items[finger];
    if(polishMode==='brush'){
     const [x,y]=nailLocal(p,index);
