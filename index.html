@@ -1196,7 +1196,7 @@ function createGarden(){
   }
   c=g
  }
- const crops=['berry','carrot','flower'],names=['Çilek','Havuç','Ayçiçeği'];
+ const crops=['berry','carrot','flower','corn','grapes','pumpkin'],names=['Çilek','Havuç','Ayçiçeği','Mısır','Üzüm','Kabak'];
  function plant(x,y,type,stage,id){
   const s=stage<=1?1:stage===2?2:3;
   oval(x,y+1,5+s*2,2,'#79402f');
@@ -1214,7 +1214,10 @@ function createGarden(){
     sprite('berry',x+5+d,y-4,.83);sprite('berry',x-4+d,y,1);blossom(x-7,y-15,'#fffdeb')
    }else if(type===1){
     sprite('carrot',x-4,y+1,1.22);sprite('carrot',x+6,y,.94)
-   }else sprite('flower',x+d,y-2,1.38);
+   }else if(type===2)sprite('flower',x+d,y-2,1.38);
+   else if(type===3){sprite('corn',x-4+d,y-3,1.22);sprite('corn',x+6+d,y,1)}
+   else if(type===4){sprite('grapes',x-3+d,y,1.33);sprite('grapes',x+7+d,y-5,.95)}
+   else sprite('pumpkin',x+d,y+1,1.5);
    const v=(clock*.82+id*.42)%1;
    if(v<.67)star(x+9,y-13-round(v*10),v<.35?2:1)
   }
@@ -1239,7 +1242,18 @@ function createGarden(){
   if(!ta){
    box(X-3,Y-4,7,1,'#ebac60');box(X,Y-7,1,7,'#ebac60')
   }else{
-   plant(X,Y,p.k,ta,i);
+   if(ta===2){
+    const grown=clamp(1-(p.end-now)/duration(p.k));
+    plant(X,Y,p.k,grown<.26?1:2,i);
+    if(grown>.56)sprite(crops[p.k],X,Y-2,.48+smooth(.56,1,grown)*.36)
+   }else{
+    const bounce=ta===3?sin(PI*clamp((now-p.end)/490)):0;
+    plant(X,Y-round(bounce*4),p.k,ta,i)
+   }
+   if(ta===3&&state.festival>now){
+    const j=round(sin(clock*4+i)*2);
+    star(X-12,Y-11+j,2);star(X+11,Y-3-j,1)
+   }
    if(ta===1)sprite('drop',X,Y-10+round(sin(clock*4)),.89);
    if(ta===2){
     const done=clamp(1-(p.end-now)/duration(p.k));
@@ -1268,8 +1282,12 @@ function createGarden(){
   }
   c.globalAlpha=1;
   for(let j=0;j<2+state.hens;j++){
-   let x=m+(j%2?-1:1)*(cell*1.5+8+round(3*sin(clock*.9+j))),y=fy-9+round(sin(clock*1.9+j)*3)+floor(j/2)*35;
-   oval(x,y+1,6,2,'#476d3480');sprite('hen',x,y+round(sin(clock*10+j)*.7),j===1?.9:1,cos(clock*.9+j)<0)
+   const dir=j%2?-1:1,pace=clock*.93+j*2,lap=floor(j/2);
+   const x=m+dir*(cell*1.5+(lap===1?11:lap===2?-16:6)+round(6*sin(pace)));
+   const y=fy-9+round(sin(clock*1.9+j)*3)+(lap===1?23:lap===2?-4:0);
+   const happy=clock<henHappy?round(5*abs(sin(clock*8+j))):0;
+   oval(x,y+1,6,2,'#476d3480');sprite('hen',x,y+round(sin(clock*10+j)*.7)-happy,j===1?.9:1,dir*cos(pace)<0);
+   if(happy>0)sprite('heart',x,y-13-happy,.82)
   }
   for(let i=0;i<2;i++){
    const x=m+cos(clock*.71+i*PI)*70,y=base-10-12*sin(clock*1.6+i);
@@ -1328,6 +1346,180 @@ function createGarden(){
   }
  }
 
+ // Tohum çantası, mevsim sepetleri ve kümes
+ const prices=[3,2,4,5,5,8],growTimes=[7000,5000,9000,8000,10000,13000];
+ const orders=[[0,1,2],[3,4,5],[0,3,1],[2,4,0],[5,1,4],[2,5,3]];
+ function toolbarSlots(){
+  const items=order(),extra=items.includes(state.seed)?-1:state.seed;
+  const sizes=items.concat(extra).map(k=>k===2?58:42);
+  let spare=186-sizes.reduce((a,b)=>a+b,0);
+  for(let j=0;j<spare;j++)sizes[j%4]++;
+  const pos=[-116];for(const n of sizes)pos.push(pos[pos.length-1]+n);
+  pos.push(116);return pos
+ }
+ let bag=false,chain=0,chainUntil=0,floaters=[],sweep=null,tapTarget=null;
+ let waterFx=null,henHappy=0;
+ sprites.can=[
+  '..........ZZZZZ.....','.........ZUWWWUZ....','.........ZAZZ.UZ....','ZZZ.....ZZZZZZZZZZZ.',
+  'ZUZ....ZWWUUUUUZZUZ.','.ZUZ...ZUUUUUAAZ.ZUZ','..ZUZ..ZUWUUUAAZ.ZUZ','...ZUZ.ZUWUUUAAZZUZ.',
+  '....ZUAZUUUAAAZZZZ..','.....ZAAAUAAAAZ.....','......ZAAAAAAAZ.....','.......ZZZZZZZ......'];
+ function drawWater(){
+  if(!waterFx||rainUntil>clock||fishing)return;
+  const {x,y,t}=waterFx,f=(clock-t)/.68;
+  if(f>=1)return;
+  const alpha=min(1,(1-f)*5);
+  c.save();c.globalAlpha=alpha;c.translate(x+12,y-14-3*sin(PI*f));c.rotate(-sin(PI*f)*.56);
+  sprite('can',0,0,1.08);c.restore();
+  for(let j=0;j<5;j++){
+   const a=(f*2+j*.2)%1;
+   if(a>f*2||f>.71+a*.29)continue;
+   const X=x-1+sin(j*9)*a*7,Y=y-18+19*a;
+   line(X,Y,X-1,Y+3,j%2?'#edffff':'#77dcff',2)
+  }
+ }
+ Object.assign(pal,{Q:'#633576',q:'#a15ac2',H:'#df9af3',t:'#d95a21'});
+ sprites.corn=[
+  '......BBB.....','....BBoYYB....','...BYLYoYYB...','...BLYYYoYB...','..BYYoYYoYYB..','..BYoYYoYYoB..',
+  'g.BLYYoYYoYB.g','gGBYoYYoYYoBGg','glGBYoYYoYBGlg','.glGBoYYoBGlg.','.gllGBooBGlGg.','..gGlGBBGllg..','...gGlGGllg...','....gGllGg....','.....gGGg.....','......gg......'];
+ sprites.grapes=[
+  '....gg..BBB....','..gglGgB....gg.','.gGllGGg..gglGg','..gGGgggggllGg.','...QQQQQQQggg..',
+  '.QQHqqQQHqqQQ..','QHqqqVQHqqqVQ..','QqqqVQQqqqVQQQ.','.QVQQHqQVVQHqQ.','..QQHqqVQQqqVQ.',
+  '..QqqqVQQQVVQ..','...QVVQQHqQQ...','....QQQqqqVQ...','.....QHqVVQ....','.....QqqVQ.....','......QQQ......'];
+ sprites.pumpkin=[
+  '.......BB..gg....','......BbBgglGg...','....ggBbBGGgg....','...BBBDbBDBBBB...',
+  '..BYYoBYooBYooB..','.BYLoBYLYooBTooB.','BYLoBYLYYooBTooTB','BYooBYYooooBTooTB','BYooBYoooooBTooTB',
+  'BooTBoooooTBoTTTB','BooTBoooooTBoTTTB','.BoTBoTTTTBTTTTB.','..BBTBoTTTBTBBB..','....BBBBBBBBB....'].map(s=>s.replace(/T/g,'t'));
+ sprites.sack=['....BBBBBBB....','....BoYooYB....','.....BoYoB.....','....BrrrrrB....','...BooYYYooB...','..BoYLLLLYYoB..','.BoYLLgggLLYoB.',
+  '.BYLLgGgLLgYoB.','BYLLggggggGLYoB','BYLLLLgLLggLYoB','BYLLLgLLLLLLYoB','BoYYLgLLLLLYooB','.BooYYYYYYoooB.','..BbbbbbbbbbB..','...BBBBBBBBB...'];
+ sprites.egg=['..BBB..','.BWWCB.','.BWWCB.','BWWWCCB','BWWWCCB','BWWCCfB','.BCCfB.','..BBB..'];
+ sprites.sprinkler=['.UU..U...U..UU.','U.WU..U.U..UW.U','.U..U.U.U.U..U.','..U..UUUUU..U..','....ZZZZZZZ....','....ZWWAAAZ....','.....ZZZZZ.....','......ZUZ......','......ZUZ......','......ZAZ......','....ZZZAZZZ....','...ZUUUUUAAZ...','..ZUUAAAAAAAZ..','..ZZZZZZZZZZZ..'];
+ function order(){return state.legacyBasket?orders[0]:orders[(state.day-1)%orders.length]}
+ function need(){
+  const d=state.day-1;
+  if(!d)return [3,2,1];
+  if(state.legacyBasket)return [0,1,2].map(k=>min(9,1+floor(d/2)+(d*7+k*5)%3));
+  return [0,1,2].map(k=>1+((d+k)%3)+(d>=4?1:0))
+ }
+ function duration(k){return growTimes[k]*(1-.2*state.speed)}
+ function pop(x,y,text,color=sun){floaters.push({x,y,text,color,time:clock})}
+ function drawPop(){
+  floaters=floaters.filter(v=>clock-v.time<1.08);
+  for(const v of floaters){
+   const t=clock-v.time,y=v.y-10-23*Math.sqrt(t);
+   const b=v.text.length*6+6,x=max(1,min(w-b-1,v.x-floor(b/2)));
+   c.globalAlpha=clamp((1.08-t)*5);
+   bevel(x,y,b,12,'#432232ea');label(v.text,x+3,y+2,v.color);c.globalAlpha=1
+  }
+ }
+ function harvest(i,p,X,Y,now){
+  const slot=order().indexOf(p.k),targets=need();
+  chain=now<chainUntil?chain+1:1;chainUntil=now+3200;
+  const extra=chain%3===0?3:0,bonusTime=now<state.festival;
+  const coins=prices[p.k]*(bonusTime?2:1)+extra;
+  state.gold+=coins;
+  if(p.k===4&&!p.second){
+   state.plots[i]={k:4,end:now+duration(4),second:true}
+  }else state.plots[i]=null;
+  const wanted=slot>=0&&state.have[slot]<targets[slot];
+  if(wanted)state.have[slot]=min(targets[slot],state.have[slot]+(p.k===3?2:1));
+  burst(X,Y,[sun,'#fff7c0',extra?'#a2ff62':'#ff9b77'],extra?22:10);
+  particles.push({x:X,y:Y,vx:0,vy:0,t:0,icon:crops[p.k],id:wanted?slot:-1});
+  pop(X,Y,'+'+coins,extra?'#aeff70':sun);
+  if(state.have.every((n,k)=>n>=targets[k])){
+   const bonus=reward();
+   state.gold+=bonus;state.day++;state.have=[0,0,0];state.legacyBasket=false;
+   state.festival=now+20000;state.seed=order()[0];
+   tell('Sepet doldu! +'+bonus+' altın. 20 sn x2!',3200);
+   tone([523,659,784,1047,1319]);
+   for(let j=0;j<8;j++)burst(m-70+j*20,fy+20,['#ff6788',cream,'#a0e7fe',sun],9)
+  }else{
+   if(state.festival-now<17200){
+    if(extra)tell(chain+' hasat! +3 seri bonusu',1400);
+    else if(p.k===4&&!p.second)tell('Üzüm yeniden büyüyor!',1350);
+    else tell(names[p.k]+' +'+coins+' altın',850)
+   }
+   tone(extra?[784,988,1319]:[523+44*(chain%8),784+44*(chain%8)])
+  }
+ }
+ function eggDelay(){return 45000-state.hens*7000}
+ function eggs(now){return min(3,max(0,1+floor((now-state.nextEgg)/eggDelay())))}
+ function nestPos(){return [fx-22,fy+floor(row*1.46)]}
+ function drawNest(now){
+  const [x,y]=nestPos(),count=eggs(now);
+  oval(x,y+4,16,7,'#48322862');oval(x,y,15,8,dark);oval(x,y,14,7,'#d57e35');oval(x,y,11,5,'#74352b');
+  for(let j=0;j<count;j++)sprite('egg',x+[0,-7,7][j],y+2-(j===0?2:0),1.28);
+  for(let j=0;j<8;j++){
+   const bx=x-12+j*3,by=y+3+round(sin(PI*j/7)*3);
+   line(bx,by,bx+3,by-2,j%2?sun:'#efab4e',2)
+  }
+  if(count){
+   const t=y-20+round(sin(clock*4));
+   bevel(x-11,t,23,11,ink);sprite('egg',x-5,t+9);label(count,x+2,t+2,cream);star(x+13,t+6,2)
+  }else{
+   box(x-10,y+10,20,3,ink);box(x-9,y+11,18*clamp(1-(state.nextEgg-now)/eggDelay()),1,sun)
+  }
+ }
+ function collectEggs(){
+  const now=Date.now(),n=eggs(now),[x,y]=nestPos();
+  if(!n){tell('Yeni yumurta: '+ceil((state.nextEgg-now)/1000)+' sn');return}
+  state.nextEgg=n===3?now+eggDelay():state.nextEgg+n*eggDelay();
+  player.tx=x+13;player.ty=y+6;player.dir=-1;player.until=clock+1.4;
+  henHappy=clock+1.25;
+  state.gold+=n*3;save();pop(x,y,'+'+n*3);burst(x,y,[sun,cream,'#ffdfb7'],12);
+  tell(n+' yumurta +'+n*3+' altın');tone([554,659,880])
+ }
+ function drawBonuses(now){
+  if(fishing||shop||bag)return;
+  if(state.festival>now){
+   const x=w-93,y=topGap+35;
+   bevel(x,y,62,14,'#733247');sprite('coin',x+7,y+11,.9);
+   label('x2 '+ceil((state.festival-now)/1000)+'sn',x+14,y+3,'#ffef9e')
+  }
+  if(now<chainUntil&&chain>=2){
+   const x=6,y=topGap+45;
+   bevel(x,y,61,16,'#432232ee');
+   label(chain+' seri',x+4,y+3,'#ffeca2');sprite('berry',x+52,y+12,.65);
+   box(x+4,y+12,52*clamp((chainUntil-now)/3200),2,'#ffbf44')
+  }
+ }
+ function drawBag(){
+  const x=m-108,y=floor(h/2)-105;
+  box(0,0,w,h,'#201a337d');panel(x,y,216,210);
+  sprite('sack',x+19,y+25,1.22);label('Tohum çantası',m,y+13,dark,true);
+  bevel(x+187,y+6,22,22,'#b83840');label('X',x+198,y+13,cream,true);
+  const hints=['Tatlı meyve','Çabuk büyür','Güneşi sever','Sepete 2 ekler','2 kez yetişir','Bol altın'];
+  for(let k=0;k<6;k++){
+   const X=x+8+(k%2)*101,Y=y+34+floor(k/2)*49;
+   const selected=k===state.seed;
+   bevel(X,Y,98,46,selected?'#a84538':'#d79a5b');
+   bevel(X+1,Y+1,96,43,selected?'#ffd050':'#ffe1a4');
+   sprite(crops[k],X+15,Y+27,1.27);label(names[k],X+30,Y+6,dark);
+   label(ceil(duration(k)/1000)+'sn',X+30,Y+19,wood);
+   sprite('coin',X+69,Y+27,.87);label(prices[k],X+76,Y+19,wood);
+   label(hints[k],X+49,Y+32,'#5e372c',true);
+   if(order().includes(k))sprite('basket',X+89,Y+13,.8)
+  }
+  label('Sepet simgesi: istenen ürün',m,y+190,wood,true)
+ }
+ function bagKey(x,y){
+  const X=x-m+100,Y=y-floor(h/2)+71;
+  if(Y<0||Y>=147||X<0||X>=202)return 'closeBag';
+  return 'seed'+(floor(Y/49)*2+floor(X/101))
+ }
+ function plotIndex(x,y){
+  const a=floor((x-fx)/cell),b=floor((y-fy)/row);
+  return a>=0&&a<3&&b>=0&&b<3?b*3+a:-1
+ }
+ function sweepTo(x,y){
+  const d=sweep,n=max(1,ceil(Math.hypot(x-d.x,y-d.y)/8));
+  for(let j=1;j<=n;j++){
+   const i=plotIndex(d.x+(x-d.x)*j/n,d.y+(y-d.y)*j/n);
+   if(i<0||d.seen.has(i)||phase(state.plots[i],Date.now())!==d.stage)continue;
+   d.seen.add(i);act(i,d.seed)
+  }
+  d.x=x;d.y=y
+ }
+
  // Küçük ekranlarda keskin kalan 5×7 piksel harfler.
  const alphabet={
  A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110f',H:'1111111f111111',I:'0e04040404040e',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',P:'1e11111e101010',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'111111110a0a04',Y:'11110a04040404',Z:'1f01020408101f',X:'11110a040a1111',
@@ -1370,7 +1562,7 @@ function createGarden(){
   label('+'+reward(),96,y+5,wood);sprite('coin',121,y+13,.9);
   for(let k=0;k<3;k++){
    const x=18+k*41;
-   sprite(crops[k],x,y+30,.87);
+   sprite(crops[order()[k]],x,y+30,.87);
    label(state.have[k]+'/'+need()[k],x+9,y+20,state.have[k]>=need()[k]?'#28834a':dark)
   }
   panel(w-93,y,59,26);sprite('coin',w-82,y+18,1.17);
@@ -1380,52 +1572,59 @@ function createGarden(){
   const bw=msg.length*6+16;
   bevel(m-floor(bw/2),dock-22,bw,16,'#39212be6');
   label(msg,m,dock-18,'#fff7cb',true);
-  const x=m-111;
-  for(let i=0;i<4;i++){
-   const l=x+i*56,active=i===state.seed,Y=dock-(active?3:0);
-   panel(l,Y,54,40,active?'#ffce55':cream);
-   if(active){box(l+4,Y+3,46,1,'#fffb95');box(l+3,Y+4,1,30,'#fff59b')}
-   sprite(i===3?'shop':crops[i],l+27,Y+24,i===3?1.28:1.21);
-   label(i===3?'Dükkan':names[i],l+27,Y+26,dark,true)
+  const items=order(),alt=!items.includes(state.seed),slots=toolbarSlots();
+  for(let i=0;i<5;i++){
+   const l=m+slots[i],width=slots[i+1]-slots[i]-2,k=items[i];
+   const active=i===3?alt:k===state.seed,Y=dock-(active?3:0);
+   panel(l,Y,width,40,active?'#ffce55':cream);
+   const mid=l+floor(width/2);
+   const icon=i===4?'shop':i===3?alt?crops[state.seed]:'sack':crops[k];
+   sprite(icon,mid,Y+24,1.24);
+   if(i===3&&alt)label('+',l+width-9,Y+5,dark);
+   label(i===4?'Dükkan':i===3?alt?names[state.seed]:'Tohum':names[k],mid,Y+26,dark,true)
   }
  }
- const goods=['Yağmur','Hızlı büyüme','Tavuk'];
- const benefits=['Tüm filizleri sula','Süreyi %20 kısalt','Bahçeye bir tavuk al'];
- function cost(i){return [6,24+state.speed*16,18+state.hens*8][i]}
- function sold(i){return i===1?state.speed>=3:i===2&&state.hens>=4}
+ const goods=['Yağmur','Hızlı büyüme','Tavuk','Fıskiye'];
+ const benefits=['Tüm filizleri sula','Süreyi %20 kısalt','Daha sık yumurta','Her ekimde otomatik sula'];
+ function cost(i){return [6,24+state.speed*16,18+state.hens*8,120][i]}
+ function sold(i){return i===0?!!state.sprinkler:i===1?state.speed>=3:i===2?state.hens>=4:!!state.sprinkler}
  function drawShop(){
   box(0,0,w,h,'#201a3373');
   const x=m-104,y=shopY();
-  panel(x,y,208,202);label('Bahçe dükkanı',m,y+14,dark,true);
+  panel(x,y,208,245);label('Bahçe dükkanı',m,y+14,dark,true);
   sprite('shop',x+19,y+24,1);
   bevel(x+179,y+6,22,22,'#b83840');label('X',x+190,y+13,cream,true);
-  for(let k=0;k<3;k++){
+  for(let k=0;k<4;k++){
    const Y=y+36+k*43;
    bevel(x+9,Y,190,39,'#df9b57');bevel(x+10,Y+1,188,36,'#ffdfa0');
-   sprite(['drop','flower','hen'][k],x+24,Y+25,1.25);
+   sprite(['drop','flower','hen','sprinkler'][k],x+24,Y+25,1.25);
    label(goods[k],x+40,Y+9,dark);label(benefits[k],x+40,Y+23,wood);
    if(!sold(k)){sprite('coin',x+164,Y+15,1);label(cost(k),x+172,Y+7,dark)}
    else label('TAM',x+171,Y+8,'#36754b')
   }
-  label(noteUntil>Date.now()?note:'Altın: '+state.gold,m,y+179,dark,true)
+  label(noteUntil>Date.now()?note:'Altın: '+state.gold,m,y+222,dark,true)
  }
- function shopY(){return floor((h-202)/2)}
+ function shopY(){return floor((h-245)/2)}
  function destination(x,y){
+  if(bag)return bagKey(x,y);
   if(shop){
    const Y=shopY(),i=floor((y-Y-36)/43);
-   if(x<m-104||x>m+104||y<Y+33||y>=Y+166||y<Y+36)return 'close';
+   if(x<m-104||x>m+104||y<Y+33||y>=Y+208||y<Y+36)return 'close';
    return 'buy'+i
   }
   if(fishing&&fishing.bite)return 'fish';
   if(y<topGap+37&&x>w-34)return 'sound';
   if(fishing||atPond(x,y))return 'fish';
   if(care.hit(x,y))return 'care';
-  if(y>=dock-4&&y<=dock+44&&abs(x-m)<112){
-   let k=floor((x-m+112)/56);
-   return k===3?'shop':'seed'+k
+  const slots=toolbarSlots();
+  if(y>=dock-4&&y<=dock+44&&x>=m+slots[0]&&x<m+slots[5]){
+   const k=slots.findIndex(l=>x<m+l)-1;
+   return k===4?'shop':k===3?'bag':'seed'+order()[k]
   }
-  const a=floor((x-fx)/cell),b=floor((y-fy)/row);
-  if(a>=0&&a<3&&b>=0&&b<3)return 'plot'+(b*3+a);
+  const [nx,ny]=nestPos();
+  if(abs(x-nx)<21&&y>ny-24&&y<ny+15)return 'eggs';
+  const i=plotIndex(x,y);
+  if(i>=0)return 'plot'+i;
   return ''
  }
 
@@ -1442,6 +1641,7 @@ function createGarden(){
  ];
  sprites.carp=sprites.trout.map(s=>s.replace(/[ZAUP]/g,t=>({Z:'K',A:'V',U:'p',P:'R'})[t]));
  sprites.goldfish=sprites.trout.map(s=>s.replace(/[ZAUP]/g,t=>({Z:'D',A:'o',U:'Y',P:'R'})[t]));
+ const strikeWindow=3.5;
  let fishing=null,catchIcon=null;
  function pondSpot(){
   const x=m+cell*1.5+49,y=round(fy+row*1.52);
@@ -1473,9 +1673,6 @@ function createGarden(){
    noteUntil=0;catchIcon=null;hover=-1;walkToBank();tone([440,554]);return
   }
   if(!fishing.bite){
-   if(fishing.cast!==null&&clock>fishing.cast+.55){
-    finishFishing('Erken çektin! Tekrar dene');tone([330,247])
-   }
    return
   }
   if(!fishing.reel)hookFish()
@@ -1494,7 +1691,7 @@ function createGarden(){
   if(f.reel){updateReel(f.reel,dt);return}
   if(f.cast===null){
    if(Math.hypot(player.x-player.tx,player.y-player.ty)>1)return;
-   f.cast=clock;f.strike=clock+2+Math.random()*2;
+   f.cast=clock;f.strike=clock+1.5+Math.random()*1.2;
    tone([587,740])
   }
   if(!f.landed&&clock-f.cast>=.45){
@@ -1503,7 +1700,7 @@ function createGarden(){
   if(!f.bite&&clock>=f.strike){
    f.bite=true;burst(p.bob,p.y+19,['#d6fff3','#fff'],10);tone([880,1175,880])
   }
-  if(clock>=f.strike+1.85){
+  if(clock>=f.strike+strikeWindow){
    finishFishing('Balık kaçtı! Tekrar dene');tone([330,220])
   }
  }
@@ -1545,7 +1742,7 @@ function createGarden(){
    const y=by-23+round(sin(t*13)*1.5);
    bevel(bx-7,y,15,17,ink,3);bevel(bx-6,y+1,13,15,'#e3364b',3);
    box(bx-1,y+3,3,7,'#fff');box(bx-1,y+11,3,3,'#fff');
-   box(bx-10,by+9,20,3,ink);box(bx-9,by+10,18*(1-(clock-f.strike)/1.85),1,sun)
+   box(bx-10,by+9,20,3,ink);box(bx-9,by+10,18*(1-(clock-f.strike)/strikeWindow),1,sun)
   }
  }
 
@@ -1554,7 +1751,7 @@ function createGarden(){
   const roll=Math.random(),level=roll<.55?0:roll<.90?1:2;
   fishing.reel={
    fish:species[level],level,position:.20,from:.20,target:.20,turn:clock+.48,
-   swim:0,span:1,zone:0,size:.30-.023*level,speed:0,progress:.32,
+   swim:0,span:1,zone:0,size:.44-.02*level,speed:0,progress:.38,
    inside:true,angle:0,pointer:null,key:null,edgeTime:0
   };
   tone([587,880])
@@ -1571,15 +1768,13 @@ function createGarden(){
   if(r.zone<=0||r.zone>=1-r.size)r.edgeTime+=dt;
   else r.edgeTime=0;
   // Alan bir uçta sabit kalırsa balık açık suya yönelir.
-  const parked=r.edgeTime>1.6;
+  const parked=r.edgeTime>1.4;
   if(clock>=r.turn){
    // Balık önce yükselir, ardından ara sıra derine dalar.
-   const target=parked?.38+Math.random()*.24:
-    r.position<.44?.55+Math.random()*.35:
-    r.position>.68?.10+Math.random()*.32:
-    (Math.random()<.55?.11:.72)+Math.random()*.17;
+   const target=parked?.46+Math.random()*.08:
+    r.position<.5?.60+Math.random()*.22:.18+Math.random()*.22;
    r.from=r.position;r.target=target;r.swim=clock;
-   r.span=(.52+abs(target-r.from)*1.42)*(1-.15*r.level);
+   r.span=(.72+abs(target-r.from)*1.88)*(1-.09*r.level);
    r.turn=clock+r.span+.22+Math.random()*(.65-.13*r.level)
   }
   if(r.swim)r.position=r.from+(r.target-r.from)*smooth(0,r.span,clock-r.swim);
@@ -1587,13 +1782,13 @@ function createGarden(){
   // Kısa adımlarla hesapla, yavaş telefonlarda da aynı ivmeyi koru.
   for(let time=dt;time>0;time-=1/120){
    const d=min(time,1/120);
-   r.speed=max(-.94,min(.94,r.speed+(held?3.15:-2.55)*d));
+   r.speed=max(-.65,min(.65,r.speed+(held?2.65:-2.25)*d))*exp(-1.8*d);
    r.zone+=r.speed*d;
-   if(r.zone<=0){r.zone=0;r.speed=r.speed<-.32?-r.speed*.32:0}
+   if(r.zone<=0){r.zone=0;r.speed=0}
    if(r.zone>=1-r.size){r.zone=1-r.size;r.speed=0}
   }
   r.inside=r.position>=r.zone&&r.position<=r.zone+r.size;
-  r.progress=clamp(r.progress+dt*(r.inside?.185:-.136));
+  r.progress=clamp(r.progress+dt*(r.inside?.215:-.105));
   r.angle+=dt*(r.inside?5:-1.6);
   if(r.progress===1||r.progress===0)r.done=clock+.27
  }
@@ -2374,22 +2569,23 @@ function createGarden(){
   const s=JSON.parse(localStorage.getItem(saveKey));
   if(s&&s.plots.length===9&&s.have.length===3&&s.day>0)state=s
  }catch(e){}
+ if(state.legacyBasket===undefined)state.legacyBasket=state.day>1;
+ if(!Number.isFinite(state.nextEgg))state.nextEgg=Date.now();
+ if(!Number.isFinite(state.festival))state.festival=0;
  const care=makeCare();
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(state))}catch(e){}}
- function need(){
-  const d=state.day-1;
-  return [0,1,2].map(k=>d===0?[3,2,1][k]:min(9,1+floor(d/2)+(d*7+k*5)%3))
- }
  function reward(){return min(50,8+state.day*2)}
- function duration(k){return [7000,5000,9000][k]*(1-.2*state.speed)}
  function phase(p,now){return !p?0:!p.end?1:p.end>now?2:3}
  function guide(){
   if(fishing)return fishHint();
+  if(bag)return 'Tohum çantası';
+  if(shop)return 'Bahçe dükkanı';
   const stages=state.plots.map(p=>phase(p,Date.now()));
   if(!state.actions)return 'Olgun çileğe dokun';
-  if(stages.includes(3))return 'Olgun ürünleri topla';
-  if(stages.includes(1))return 'Sulamak için damlaya dokun';
-  if(stages.includes(0))return 'Tohum seç ve toprağa dokun';
+  if(stages.includes(3))return 'Toplamak için kaydır';
+  if(stages.includes(1))return 'Sulamak için filizlerde kaydır';
+  if(stages.includes(0))return 'Tohum seç ve boş yerlere kaydır';
+  if(eggs(Date.now()))return 'Yuvadaki yumurtaları topla';
   return 'Filizler büyüyor...'
  }
  function tell(msg,ms=1700){note=msg;noteUntil=Date.now()+ms}
@@ -2412,32 +2608,21 @@ function createGarden(){
   p.end=Date.now()+duration(p.k);
   burst(fx+cell*(i%3+.5),fy+row*(floor(i/3)+.5),['#95eeff','#45bdff','#ecffff'],10)
  }
- function act(i){
+ function act(i,seed=state.seed){
   const now=Date.now(),p=state.plots[i],stage=phase(p,now);
   const X=fx+cell*(i%3+.5),Y=fy+row*(floor(i/3)+.5);
   player.tx=X+(i%3===2?1:-1)*cell*.49;player.ty=Y+row*.45;player.dir=i%3===2?-1:1;player.until=clock+1.7;
   if(!stage){
-   state.plots[i]={k:state.seed,end:0};tell(names[state.seed]+' ektin. Şimdi sula!',1300);
+   state.plots[i]={k:seed,end:0};
+   if(state.sprinkler){water(state.plots[i],i);tell(names[seed]+' ekildi ve sulandı!',950)}
+   else tell(names[seed]+' ektin. Şimdi sula!',1200);
    burst(X,Y,['#ffdc70','#b4df55','#fff1bb'],7);tone([390,522])
   }else if(stage===1){
-   water(p,i);tell('Sulandı!',750);tone([494,659,783])
+   waterFx={x:X,y:Y,t:clock};water(p,i);tell('Sulandı!',750);tone([494,659,783])
   }else if(stage===2){
    tell(names[p.k]+'  '+ceil((p.end-now)/1000)+' sn',800);return
   }else{
-   const value=[3,2,4][p.k],targets=need();
-   state.gold+=value;state.plots[i]=null;
-   state.have[p.k]=min(targets[p.k],state.have[p.k]+1);
-   burst(X,Y,[sun,'#fff7c0','#ff9b77'],13);
-   particles.push({x:X,y:Y,vx:0,vy:0,t:0,icon:crops[p.k],id:p.k});
-   if(state.have.every((n,k)=>n>=targets[k])){
-    const bonus=reward();
-    state.gold+=bonus;state.day++;state.have=[0,0,0];
-    tell('Sepet doldu! +'+bonus+' altın',2800);
-    tone([523,659,784,1047,1319]);
-    for(let j=0;j<8;j++)burst(m-70+j*20,fy+20,['#ff6788',cream,'#a0e7fe',sun],9)
-   }else{
-    tell(names[p.k]+' +'+value+' altın',900);tone([659,880])
-   }
+   harvest(i,p,X,Y,now)
   }
   state.actions++;save()
  }
@@ -2452,17 +2637,29 @@ function createGarden(){
    for(const p of state.plots)if(p&&p.end>t)p.end=t+(p.end-t)*duration(0)/old;
    tell('Daha hızlı büyüme! %'+state.speed*20)
   }
-  if(i===2){state.hens++;tell('Yeni bir tavuk geldi!')}
+  if(i===2){
+   const now=Date.now(),n=eggs(now),old=eggDelay();
+   state.hens++;
+   state.nextEgg=n?now-(n-1)*eggDelay():now+(state.nextEgg-now)*eggDelay()/old;
+   tell('Tavuk geldi! Daha çok yumurta')
+  }
+  if(i===3){
+   state.sprinkler=true;rainUntil=clock+1.7;
+   state.plots.forEach((p,j)=>{if(p&&!p.end)water(p,j)});
+   tell('Yeni ekinler otomatik sulanacak')
+  }
   shop=false;save();tone([587,739,880,1174])
  }
  function activate(key){
+  if(key==='bag'||key==='closeBag'){bag=!bag;hover=-1;tone([523]);return}
+  if(key==='eggs'){collectEggs();return}
   if(key==='care'){care.open();return}
   if(key==='fish'){fishTap();return}
   if(key==='close'||key==='shop'){shop=!shop;noteUntil=0;tone([490]);return}
   if(key==='sound'){state.sound=!state.sound;save();tone([784]);return}
   const n=Number(key.slice(-1));
   if(key.startsWith('plot'))act(n);
-  if(key.startsWith('seed')){state.seed=n;tell(names[n]+' tohumu seçildi',950);tone([523+n*80]);save()}
+  if(key.startsWith('seed')){bag=false;state.seed=n;tell(names[n]+' tohumu seçildi',950);tone([523+n*80]);save()}
   if(key.startsWith('buy'))buy(n)
  }
  function point(e){
@@ -2470,6 +2667,7 @@ function createGarden(){
   return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]
  }
  canvas.addEventListener('pointermove',e=>{
+  if(sweep&&sweep.id===e.pointerId){sweepTo(...point(e));return}
   if(e.pointerType==='touch')return;
   const item=destination(...point(e));
   hover=item.startsWith('plot')?Number(item.slice(4)):-1;
@@ -2477,17 +2675,44 @@ function createGarden(){
  });
  canvas.addEventListener('pointerleave',()=>hover=-1);
  // Oltayı çekerken parmağı sürüklemek de basılı tutma sayılır.
- let reelPress=false;
  canvas.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
-  reelPress=!!(fishing&&fishing.bite);
-  if(!reelPress)return;
+  tapTarget=null;sweep=null;
+  const [x,y]=point(e),i=plotIndex(x,y);
+  if(i>=0&&!shop&&!bag&&!fishing){
+   const stage=phase(state.plots[i],Date.now());
+   if(stage!==2){
+    sweep={x,y,id:e.pointerId,seen:new Set([i]),stage,seed:state.seed};
+    if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId)
+   }
+   act(i);return
+  }
+  if(!fishing||!fishing.bite){
+   tapTarget={x,y,id:e.pointerId,key:destination(x,y)};
+   if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
+   return
+  }
   e.preventDefault();
   if(!fishing.reel)hookFish();
   fishing.reel.pointer=e.pointerId;
   if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId)
  });
  function releaseReel(e){
+  if(tapTarget&&tapTarget.id===e.pointerId){
+   const {x,y,key}=tapTarget;tapTarget=null;
+   if(e.type!=='pointerup')return;
+   const [X,Y]=point(e);
+   if(Math.hypot(X-x,Y-y)>14||key!==destination(X,Y))return;
+   if(key)activate(key);
+   else if(y>base-4&&y<dock-25&&x<fx+cell*3+17&&x>fx-22){
+    player.tx=x;player.ty=y;player.dir=x<player.x?-1:1;player.until=clock+3
+   }
+   return
+  }
+  if(sweep&&sweep.id===e.pointerId){
+   if(e.type==='pointerup')sweepTo(...point(e));
+   sweep=null
+  }
   const r=fishing&&fishing.reel;
   if(r&&r.pointer===e.pointerId)r.pointer=null
  }
@@ -2500,18 +2725,11 @@ function createGarden(){
   if(r&&r.key===e.code)r.key=null
  });
  function clearHold(){
+  sweep=null;tapTarget=null;
   if(fishing&&fishing.reel)fishing.reel.key=fishing.reel.pointer=null
  }
  window.addEventListener('blur',clearHold);
  document.addEventListener('visibilitychange',clearHold);
- canvas.addEventListener('click',e=>{
-  if(reelPress||(fishing&&fishing.reel))return;
-  const [x,y]=point(e),key=destination(x,y);
-  if(key)activate(key);
-  else if(y>base-4&&y<dock-25&&x<fx+cell*3+17&&x>fx-22){
-   player.tx=x;player.ty=y;player.dir=x<player.x?-1:1;player.until=clock+3
-  }
- });
  function resizeGarden(){
   const realW=canvas.clientWidth,realH=canvas.clientHeight;
   if(!realW||!realH)return;
@@ -2532,7 +2750,7 @@ function createGarden(){
  function paint(){
   const now=Date.now(),dt=min(.08,max(0,(now-last)*.001));last=now;clock+=dt;
   if(care.active()){care.paint(dt);return}
-  g.drawImage(scenery,0,0);mill();ripples();wildlife();
+  g.drawImage(scenery,0,0);mill();ripples();wildlife();drawNest(now);
   for(let i=0;i<9;i++)plot(i,now);
   if(player.until<clock){player.tx=m-13;player.ty=base+16}
   const dx=player.tx-player.x,dy=player.ty-player.y,dist=Math.hypot(dx,dy);
@@ -2541,6 +2759,7 @@ function createGarden(){
   }
   updateFishing(dt);
   farmer(round(player.x),round(player.y),dist>2);
+  drawWater();
   drawFishing();
   if(!state.actions&&!shop&&!fishing){
    const X=fx+cell/2-1,Y=fy-9+round(2*sin(clock*4));
@@ -2554,7 +2773,8 @@ function createGarden(){
    a.t+=dt;
    if(a.icon){
     const f=smooth(0,.63,a.t);
-    sprite(a.icon,a.x+(18+a.id*41-a.x)*f,a.y+(topGap+33-a.y)*f-22*sin(PI*f),1-.35*f)
+    const tx=a.id<0?w-82:18+a.id*41;
+    sprite(a.icon,a.x+(tx-a.x)*f,a.y+(topGap+33-a.y)*f-22*sin(PI*f),1-.35*f)
    }else{
     a.x+=dt*a.vx;a.y+=dt*a.vy;a.vy+=dt*175;
     if(a.t<.41)box(a.x,a.y,2,2,a.col);else dot(a.x,a.y,a.col)
@@ -2562,15 +2782,18 @@ function createGarden(){
   }
   particles=particles.filter(a=>a.t<.635);
   if(fishing&&fishing.reel)drawReel(fishing.reel);
+  if(!fishing){drawPop();drawBonuses(now)}
+  if(bag)drawBag();
   if(shop)drawShop();
   if(canvas.getAttribute('aria-label')!==guide())canvas.setAttribute('aria-label',guide())
  }
  function show(on){
   canvas.hidden=!on;document.body.classList.toggle('farming',on);
-  if(!on){care.close();fishing=null;catchIcon=null;player.until=0}
+  if(!on){bag=false;sweep=null;tapTarget=null;floaters=[];care.close();fishing=null;catchIcon=null;player.until=0}
   if(on){last=Date.now();shop=false;hover=-1;resizeGarden();paint()}
  }
  return {show,paint,caring:care.active,back:care.back,resize:resizeGarden,keys(e){
+  if(bag){if(e.key==='Escape')bag=false;return}
   if(!shop&&(e.code==='Space'||(fishing&&e.key==='Enter'))){
    if(usingTab&&e.target.matches('button'))return;
    e.preventDefault();fishTap();
