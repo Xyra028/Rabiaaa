@@ -1183,7 +1183,7 @@ function hairStudio(){
     const pressed=.5*a.pressed+.25*(b.pressed+d.pressed);
     const formed=.5*a.formed+.25*(b.formed+d.formed);
     a.wet+=approach*(localWet-a.wet);
-    a.flat+=approach*(clamp(pressed+.74*a.aligned+.32*a.conditioner)-a.flat);
+    a.flat+=approach*(clamp(pressed+.74*a.aligned+.32*a.conditioner*(1-a.cream))-a.flat);
     a.cur+=approach*(clamp(formed+.39*a.cream+.48*a.foam)*(1-a.flat)-a.cur);
     const damp=a.wet,curve=a.cur,ironed=a.flat;
     const loose=(1-curve)*(1-ironed)*(1-.85*damp),ring=curve*(1-.53*damp);
@@ -1447,7 +1447,6 @@ function hairStudio(){
  const sequence=[
   ['water','Saçı ıslat','Duş başlığını saçın üzerinde yavaşça gezdir. Beş bölümün de ıslanmasını sağla.',1],
   ['comb','Kremle tara','Kremli tutamları yukarıdan uçlara doğru tara.',1],
-  ['rinse','Durula','Kremi akıtmak için suyu tüm saçta gezdir.',1],
   ['press','Suyu sık','Her tutamın ucuna hafifçe basılı tut. Saç nemli kalsın.',2],
   ['mix','Bukle kremi','Kremi yaymak için alttaki iki işaret arasında sağa sola sürükle.',3],
   ['cream','Uçlardan avuçla','Kremi boylara ve uçlara yedir. Tutamları aşağıdan yukarı doğru sık.',3],
@@ -1542,7 +1541,6 @@ function hairStudio(){
     const amount=smooth(n.q-.09,n.q+.015,a*1.15-.06);
     if(tool==='water')n.water=a;
     if(tool==='comb'){n.aligned=amount;n.conditioner=amount;n.film=amount}
-    if(tool==='rinse'){n.water=1;n.film=n.conditioner=1-a}
     if(tool==='press')n.water=1-a*.24;
     if(tool==='cream'){n.aligned=1-a;n.cream=a;n.formed=a*.32;n.film=a}
     if(tool==='foam'){n.foam=a;n.formed=.32+.38*a;n.mousse=a}
@@ -1668,7 +1666,7 @@ function hairStudio(){
   const now=performance.now(),dt=min(.75,(now-holdTick)/1000);holdTick=now;
   const {x,y,lane}=touch;
   if(!style){if(tool!=='free')product(x,y,dt,0,0);return}
-  if(tool==='water'||tool==='rinse'){
+  if(tool==='water'){
    for(let i=0;i<5;i++){
     if(!touch)break;
     const d=abs(x-(109+i*50.4));
@@ -1727,7 +1725,7 @@ function hairStudio(){
    G.shadowColor='transparent';oval(-3,-6,50,14,metal(0,-20,0,7,blush));oval(-3,-6,46,11,'#171312');
    for(let i=0;i<9;i++)rect(-42+i*9,-26+i%3*4,5,23,2,metal(-42+i*9,0,-37+i*9,0,graphite));
    for(let i=0;i<5;i++){const q=-37+i*16;stroke('M'+q+' -28q6 -10 0 -19t0 -18','rgba(255,239,213,'+(.28+.19*sin(elapsed*10+i))+')',1.3)}
-  }else if(tool==='water'||tool==='rinse'){
+  }else if(tool==='water'){
    G.rotate(-.32);
    rect(8,-16,103,17,8,metal(0,-16,0,1,steel));
    oval(0,-8,40,22,metal(0,-30,0,13,steel));oval(0,0,39,14,'#cfcac4');
@@ -1850,7 +1848,7 @@ function hairStudio(){
    }
   }else{
    const [x,y,r,s]=key==='dryer'?[34,27,-.36,.52]:
-    key==='water'||key==='rinse'?[24,30,1.27,.64]:
+    key==='water'?[24,30,1.27,.64]:
     key==='iron'?[23,21,.77,.54]:[25,21,.74,.55];
    G.translate(x,y);G.rotate(r);G.scale(s,s);
    appliance({x:0,y:0},true,key)
@@ -1912,7 +1910,7 @@ function hairStudio(){
    appliance(touch||{x:210+sin(elapsed*3)*28,y:374},false);return
   }
   if(style&&!advance)for(let i=0;i<5;i++){
-   const down=tool==='iron'||tool==='comb',up=tool==='cream'||tool==='foam',wet=tool==='water'||tool==='rinse';
+   const down=tool==='iron'||tool==='comb',up=tool==='cream'||tool==='foam',wet=tool==='water';
    const progress=coverage[i],x=109+i*50.4,y=down?130+245*progress:up?359:wet?189:329;
    if(progress>=1||touch&&touch.lane===i)continue;
    G.save();G.translate(x,y);G.globalAlpha=touch?.44:.86;
@@ -2981,7 +2979,6 @@ function createGarden(){
   const routine=[
    [1,'Islat','water','Duş başlığını saçın her yerinde gezdir.'],
    [1,'Saç kremiyle aç','comb','Kremli saçını taramak için her tutamı yukarıdan aşağı kaydır.'],
-   [1,'Durula','rinse','Duş başlığını gezdirip saç kremini durula.'],
    [2,'Fazla suyu al','squeeze','Üç tutamı sırayla basılı tutup hafifçe sık. Saçın ıslak kalsın.'],
    [3,'Bukle kremi','cream','Kremi avuçlarında yaymak için ellerin üzerinde sağa sola kaydır.'],
    [3,'Kremi uygula','scrunch','Boylara ve uçlara krem sür. Her tutamı uçtan yukarı avuçlayıp sık.'],
@@ -3004,7 +3001,7 @@ function createGarden(){
     return
    }
    const [n,title,tool,hint]=steps[phaseNo];
-   const count=tool==='cream'?1:['iron','comb','water','rinse'].includes(tool)?5:3;
+   const count=tool==='cream'?1:['iron','comb','water'].includes(tool)?5:3;
    task={tool,parts:Array(count).fill(0),next:0};
    const head=document.createElement('strong');
    head.textContent=(view==='straight'?'':n+'/6  ·  ')+title;desk.appendChild(head);
@@ -3056,8 +3053,8 @@ function createGarden(){
    if(task&&task.next&&clock>=task.next){phaseNo++;beginStep()}
    if(task&&!task.next&&drag){
     const t=task.tool;
-    if(['water','rinse','dryer','squeeze','towel'].includes(t)&&drag.x>26&&drag.x<190&&drag.y>18&&drag.y<201){
-     const i=lane(drag.x,task.parts.length),wet=t==='water'||t==='rinse';
+    if(['water','dryer','squeeze','towel'].includes(t)&&drag.x>26&&drag.x<190&&drag.y>18&&drag.y<201){
+     const i=lane(drag.x,task.parts.length),wet=t==='water';
      if(wet||drag.y>85){
       progress(i,task.parts[i]+dt/(wet?.21:t==='dryer'?.97:.55));
       if(wet)for(const j of [i-1,i+1])if(j>=0&&j<5)progress(j,task.parts[j]+dt*2.5)
@@ -3115,7 +3112,7 @@ function createGarden(){
    }else if(tool==='comb'){
     box(-14,-6,28,6,ink);box(-13,-5,26,4,'#ff868e');
     for(let i=-13;i<10;i+=4){box(i,0,3,9,ink);box(i+1,0,1,7,'#ffbdbe')}
-   }else if(tool==='water'||tool==='rinse'){
+   }else if(tool==='water'){
     line(0,-8,14,-18,ink,6);line(1,-7,15,-17,'#e2fff9',3);
     oval(0,-5,12,7,ink);oval(0,-5,10,5,'#93ddff');box(-13,-4,27,6,ink);box(-11,-3,23,3,'#f8ffff');
     for(let j=0;j<6;j++){
@@ -3211,11 +3208,11 @@ function createGarden(){
    flowerPin(151,66);flowerPin(162,78)
   }
   function backHair(){
-   const t=task.tool,iron=t==='iron',wet=!iron&&phaseNo<8;
+   const t=task.tool,iron=t==='iron',wet=!iron&&t!=='dryer';
    shoulders(true);oval(108,88,63,61,ink);oval(108,86,61,57,chestnut);
    for(let j=0;j<5;j++){
     const i=lane(56+j*26,task.parts.length),part=task.parts[i],s=abs(j-2);
-    const wave=iron?1:phaseNo<5?.27:phaseNo===5?.3+part*.4:phaseNo===6?.7+part*.3:1;
+    const wave=t==='scrunch'?.3+part*.4:t==='foam'?.7+part*.3:iron||t==='towel'||t==='dryer'?1:.27;
     const y=45+s*s*6,length=139-s*s*7-round(wave*15);
     const raised=['foam','scrunch','squeeze'].includes(t)&&drag&&drag.i===i?round(16*part):0;
     lock(56+j*26,y,length-raised,16,wave,j,wet||(t==='dryer'&&part<1),iron?part*length:0)
@@ -3234,9 +3231,9 @@ function createGarden(){
     const x=49+(i*41)%119,y=62+(clock*24+i*27)%103;
     if(t!=='water'||task.parts[lane(x,5)]>.2)sprite('drop',x,y,.5)
    }
-   if(['comb','rinse','foam','scrunch'].includes(t))for(let i=0;i<36;i++){
+   if(['comb','foam','scrunch'].includes(t))for(let i=0;i<36;i++){
     const x=47+(i*37)%122,y=85+(i*17)%71,p=task.parts[lane(x,task.parts.length)];
-    if((t==='rinse'||t==='comb')?p<.9:p>.1)oval(x,y,2+i%3,2+i%3,'#fff8e4b8')
+    if(t==='comb'?p<.9:p>.1)oval(x,y,2+i%3,2+i%3,'#fff8e4b8')
    }
    if(t==='cream'){
     bevel(61,100,94,74,ink);bevel(63,102,90,70,'#ffdbb8');
